@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>La última noche de Brumaluz</title>
+<meta name="description" content="Juego de escape en español para jugar en casa con objetos de verdad.">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a1412">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Brumaluz">
+<link rel="manifest" href="app.webmanifest">
+<link rel="icon" type="image/png" href="app/icono-192.png">
+<link rel="apple-touch-icon" href="app/icono-180.png">
+<link rel="preload" href="letras/alegreya-sans-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="letras/alegreya-sans-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="letras/grenze-gotisch-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<div id="escena"><video id="vid" muted playsinline disablepictureinpicture></video></div>
+<div id="puerta"><video class="v1" muted playsinline preload="auto"></video><video class="v2" muted playsinline preload="auto" loop></video><div class="a0"></div><div class="a1"></div><div class="a2"></div><div class="luz"></div></div>
+<div id="velo"></div>
+<canvas id="niebla"></canvas>
+<canvas id="ascuas"></canvas>
+<main id="ui"></main>
+<script>setTimeout(function () { if (!window.BRUMALUZ) document.getElementById("ui").innerHTML = '<section class="portada"><h1>Brumaluz</h1><p>Este navegador es demasiado antiguo para el juego. Probad con otro móvil, tableta u ordenador.</p></section>'; }, 8000);</script>
+<div id="sub" hidden></div>
+<header id="barra">
+  <button id="farol" aria-label="Farol de Brumaluz"><svg viewBox="0 0 40 52" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="20" cy="5" r="3"/><path d="M11 17 L20 9 L29 17 Z M12 17 L9 41 H31 L28 17 M7 41 H33 L31 47 H9 Z"/><path class="mecha" d="M20 22 C25 28 26 32 24 36 C22 39 18 39 16 36 C14 32 17 30 20 22 Z"/></svg></button>
+  <div id="trozos"></div>
+</header>
+<audio id="voz" preload="auto"></audio>
+<audio id="mus" loop preload="auto"></audio>
+<script src="piezas.js"></script>
+<script src="textos.js"></script>
+<script src="ambiente.js"></script>
+<script src="juego.js"></script>
+</body>
+</html>
