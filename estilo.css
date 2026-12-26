@@ -24,15 +24,16 @@ h1, h2, p { margin: 0; }
 /* ---------- escenario ---------- */
 #escena, #escena img, #escena video, #niebla, #ascuas, #velo { position: fixed; inset: 0; width: 100%; height: 100%; }
 #escena { overflow: hidden; background: var(--noche); }
-#escena img, #escena video { object-fit: cover; object-position: 50% 40%; }
+#escena img, #escena video { object-fit: cover; object-position: 50% 40%; transition: object-position .9s; }
 .entra { animation: aparece .9s both; }
 .respira { animation: respira 34s ease-in-out infinite alternate; }
 .entra.respira { animation: aparece .9s both, respira 34s ease-in-out infinite alternate; }
 @keyframes aparece { from { opacity: 0; } }
 @keyframes respira { to { transform: scale(1.09); } }
-#vid { opacity: 0; transition: opacity .9s; }
-#vid.ve { opacity: 1; }
-#vid.seco { transition: none; }
+#escena #vid { opacity: 0; transition: opacity .9s, object-position .9s; }
+#escena #vid.ve { opacity: 1; }
+#escena #vid.peli { transition: opacity .3s, object-position .9s; }
+#escena #vid.seco { transition: none; }
 #velo, #velo::before { transition: opacity .9s; }
 #velo { background: linear-gradient(to top, #0a1412f2 4%, #0a1412b8 30%, #0a141200 62%), linear-gradient(to bottom, #0a1412a6, #0a141200 18%); }
 #velo::before { content: ""; position: absolute; inset: 0; opacity: 0; }
@@ -56,9 +57,14 @@ h1, h2, p { margin: 0; }
 #ui { position: fixed; z-index: 4; inset: 0; pointer-events: none; }
 #ui > *, #sub > * { pointer-events: auto; }
 #sub { position: fixed; z-index: 5; inset: auto 0 0; padding: 0 22px max(92px, 11vh); display: flex; gap: 16px; align-items: center; justify-content: center; pointer-events: none; min-height: 190px; }
-#sub p { font-size: clamp(22px, 2.7vw, 32px); line-height: 1.28; max-width: 27em; text-wrap: balance; text-shadow: 0 2px 10px #000, 0 0 3px #000; }
+#sub p { font-size: clamp(22px, 2.7vmax, 32px); line-height: 1.28; max-width: 27em; text-wrap: balance; text-shadow: 0 2px 10px #000, 0 0 3px #000; }
 #sub p:only-child { text-align: center; }
-#sub img { width: 74px; height: 74px; border-radius: 50%; border: 2px solid var(--cobre); flex: none; }
+/* quien habla: siete bocas en fila y, debajo, las mismas con los ojos cerrados */
+.cara { flex: none; display: block; width: clamp(84px, 15vmin, 140px); aspect-ratio: 1; border-radius: 50%; background: 0 0/700% 200% no-repeat; box-shadow: 0 0 0 2px var(--cobre), 0 6px 24px #000c; animation: asoma-cara .3s both; }
+.cara.tiberio { background-image: url(i/boca_tiberio.webp); } .cara.alquimista { background-image: url(i/boca_alquimista.webp); }
+@keyframes asoma-cara { from { opacity: 0; scale: .7; } }
+.dice { display: flex; align-items: center; gap: 16px; }
+.dice .txt { flex: 1 1 auto; }
 .brasa, .metal, .fina { min-height: 48px; padding: 6px 20px; font-weight: 700; text-align: center; }
 .brasa { min-height: 58px; font-size: 22px; background: var(--brasa); color: var(--carbon); clip-path: var(--muesca); transition: background .15s; }
 .brasa:hover { background: #ff8a52; }
@@ -80,13 +86,26 @@ h1, h2, p { margin: 0; }
 .carga { width: min(320px, 80vw); height: 6px; background: #ffffff22; }
 .carga i { display: block; height: 100%; width: 0; background: var(--brasa); box-shadow: 0 0 14px var(--brasa); }
 
+/* ---------- título de la película ---------- */
+.titulo { position: absolute; inset: 0; margin: 0; padding: 0 20px 6vh; display: grid; place-content: center; text-align: center; text-wrap: balance; font: 600 clamp(56px, 12vw, 136px)/.86 var(--titulo); text-shadow: 0 4px 40px #000, 0 0 90px #000; animation: titulo 4.2s both; }
+#ui > .titulo { pointer-events: none; }
+@keyframes titulo { from { opacity: 0; filter: blur(14px); transform: scale(1.07); } 30% { opacity: 1; filter: none; } 82% { opacity: 1; } to { opacity: 0; transform: none; } }
+
 /* ---------- fichas de misión ---------- */
 .ficha { position: absolute; inset: auto 0 0; padding: 0 20px max(14px, env(safe-area-inset-bottom)); display: grid; gap: 11px; animation: sube .55s both; }
+/* la bruma pasa por encima del velo: el texto lleva su propia sombra */
+.ficha::before { content: ""; position: absolute; z-index: -1; inset: -90px 0 0; background: linear-gradient(#0a141200, #0a1412c7 90px, #0a1412eb); pointer-events: none; }
 @keyframes sube { from { opacity: 0; transform: translateY(26px); } }
-.ficha h2 { font: 600 clamp(36px, 5vw, 54px)/.95 var(--titulo); text-shadow: 0 2px 18px #000; }
+.ficha h2 { font: 600 clamp(32px, min(9.2vw, 4.6vmax), 54px)/.95 var(--titulo); text-shadow: 0 2px 18px #000; }
 .txt { font-size: 20px; line-height: 1.33; min-height: 2.66em; text-shadow: 0 1px 8px #000; text-wrap: pretty; }
 .dirige { display: flex; align-items: center; gap: 10px; color: var(--bruma); font-size: 17px; }
 .fila { display: flex; justify-content: space-between; gap: 8px; }
+.pocima { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.pocima button { width: 100%; display: grid; justify-items: center; gap: 3px; line-height: 1.12; position: relative; }
+.pocima i { width: 100%; max-width: 118px; aspect-ratio: 1; margin-bottom: 3px; background: url(i/pasos.webp) 0 0/400% 100%; box-shadow: 0 0 0 1.5px #5f938499; transition: filter .3s, box-shadow .3s; }
+.pocima b { font-size: 16px; } .pocima small { font-size: 15px; color: var(--bruma); }
+.pocima [aria-pressed=true] i { filter: brightness(.45) saturate(.6); box-shadow: 0 0 0 2.5px var(--brasa); }
+.pocima [aria-pressed=true]::after { content: ""; position: absolute; top: 18px; width: 20px; height: 38px; border: solid var(--brasa); border-width: 0 7px 7px 0; rotate: 42deg; }
 @media (max-width: 420px) { .fila .fina { padding-inline: 6px; } .dones { gap: 10px; padding-top: 60px; } .dones ul { gap: 8px 12px; } }
 .pista { display: inline-flex; align-items: center; justify-content: center; gap: 9px; }
 .pista i { width: 24px; height: 24px; border-radius: 50%; background: conic-gradient(var(--brasa) var(--c, 0%), #ffffff2e 0); -webkit-mask: radial-gradient(circle, #0000 48%, #000 52%); mask: radial-gradient(circle, #0000 48%, #000 52%); }
@@ -103,13 +122,28 @@ h1, h2, p { margin: 0; }
 .dones li { display: grid; align-content: start; justify-items: center; text-align: center; gap: 3px; }
 .dones .meda { width: clamp(66px, 13.5vh, 150px); box-shadow: 0 0 0 2px #0a1412, 0 0 26px #ff6f2e30; }
 .dones b { font: 600 27px/1 var(--titulo); }
-.dones .meda { transition: scale .4s, box-shadow .4s; }
-.dones .on .meda { scale: 1.1; box-shadow: 0 0 0 3px var(--brasa), 0 0 46px #ff6f2ea0; }
 .dones .txt { min-height: 1.4em; text-align: center; color: var(--bruma); }
 .dones small { color: var(--bruma); font-size: 15.5px; line-height: 1.2; }
 .dones input { width: 100%; max-width: 190px; min-height: 44px; border: 0; border-bottom: 2px solid var(--cobre); background: #16231fd9; text-align: center; font-size: 19px; font-weight: 700; user-select: text; -webkit-user-select: text; }
 .dones input::placeholder { color: #93a69c; font-weight: 500; }
+/* Tiberio los nombra y se van encendiendo sobre el disco de los sellos */
+.presenta { position: absolute; inset: 0; display: grid; place-items: center; padding: 20px 10px max(205px, 25vh); background: radial-gradient(circle at 50% 38%, #1a2824, #070d0c 75%); animation: aparece .9s both; }
+.presenta div { position: relative; width: min(100%, 100vh - max(205px, 25vh) - 20px); aspect-ratio: 1; }
+.presenta div::before { content: ""; position: absolute; inset: 0; background: url(i/sellos.webp) center/100%; filter: brightness(.36); -webkit-mask: radial-gradient(circle, #000 62%, #0000 70%); mask: radial-gradient(circle, #000 62%, #0000 70%); }
+.presenta .meda { position: absolute; width: 25.5%; translate: -50% -50%; opacity: 0; transition: opacity .5s, scale .6s, box-shadow .6s; }
+.presenta .on { opacity: 1; scale: 1.16; box-shadow: 0 0 0 3px var(--brasa), 0 0 70px #ff6f2ec0; }
 @media (min-width: 760px) { .dones ul { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* ---------- escuchar a las bestias ---------- */
+.oye { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 20px; background: #050a09bf; text-align: center; animation: aparece .9s both; }
+.oye .meda { position: relative; width: clamp(130px, 27vmin, 250px); margin-bottom: clamp(24px, 7vmin, 60px); }
+.oye .meda::before, .oye .meda::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--brasa); animation: onda 3.2s ease-out infinite; }
+.oye .meda::after { animation-delay: 1.6s; }
+@keyframes onda { from { opacity: .9; } to { opacity: 0; scale: 2.5; } }
+.oye p { font: 600 clamp(40px, 7vw, 68px)/1 var(--titulo); min-height: 1em; text-shadow: 0 2px 14px #000; }
+.oye ol { list-style: none; margin: 0; padding: 0; display: flex; gap: 16px; }
+.oye li { width: 15px; height: 15px; border-radius: 50%; background: #ffffff30; transition: background .5s, box-shadow .5s; }
+.oye .on { background: var(--brasa); box-shadow: 0 0 16px var(--brasa); }
 
 /* ---------- la puerta de las cerraduras ---------- */
 #puerta { position: fixed; inset: 0; overflow: hidden; background: #0b1311; opacity: 0; visibility: hidden; transition: opacity .6s, visibility .6s; --s: min(118vw, 84vh); --d: calc(var(--s) / .4); }
@@ -134,6 +168,10 @@ h1, h2, p { margin: 0; }
 @keyframes tiembla { 20% { translate: -9px 0; } 45% { translate: 8px 0; } 70% { translate: -5px 0; } }
 
 .candado { position: absolute; inset: 58px 0 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; justify-items: center; padding: 4px 14px max(10px, env(safe-area-inset-bottom)); gap: 8px; }
+.candado::before { content: ""; position: absolute; z-index: -1; inset: -58px 0 0; background: linear-gradient(#0a1412d9, #0a1412a6 130px, #0a141200 260px), linear-gradient(to top, #0a1412c7, #0a141200 120px); pointer-events: none; }
+.candado .dice { justify-content: center; }
+.candado .dice .txt { flex: 0 1 auto; }
+.candado .cara + .txt { text-align: left; }
 .candado .txt { text-align: center; max-width: 24em; min-height: 2.66em; font-size: 22px; font-weight: 700; display: grid; align-items: center; }
 .candado .fila { width: 100%; max-width: 640px; }
 .mando { align-self: center; display: grid; justify-items: center; gap: 18px; width: 100%; max-width: 560px; }
@@ -164,7 +202,7 @@ h1, h2, p { margin: 0; }
 
 /* ---------- cielo ---------- */
 .cielo { position: absolute; inset: 0; }
-.cielo::before { content: ""; position: absolute; inset: 0; background: radial-gradient(120% 90% at 50% 100%, #22384a, #101d2b 55%, #080f16); transition: opacity .8s; }
+.cielo::before { content: ""; position: absolute; inset: 0; background: linear-gradient(#060b1066, #060b1033 60%, #060b1099), url(i/cielo.webp) center/cover; transition: opacity .8s; }
 .cielo svg { transition: opacity .8s; }
 .tapado .cielo::before, .tapado .cielo svg { opacity: 0; }
 .cielo svg { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -175,7 +213,8 @@ h1, h2, p { margin: 0; }
 .cielo .grupo:focus-visible { outline: 2px solid var(--hueso); outline-offset: 0; }
 .cielo .grupo circle { transition: fill .4s; }
 .sobre { position: absolute; inset: auto 0 0; padding: 60px 16px max(10px, env(safe-area-inset-bottom)); display: grid; justify-items: center; background: linear-gradient(#0a141200, #0a1412e6 45%); }
-.sobre .txt { text-align: center; min-height: 0; font-weight: 700; margin-bottom: 4px; }
+.sobre .txt { text-align: center; min-height: 0; font-size: 22px; font-weight: 700; max-width: 30em; }
+.sobre .cara + .txt { text-align: left; }
 .sobre .fila { width: 100%; max-width: 640px; }
 
 /* ---------- trozo de la palabra ---------- */
@@ -206,14 +245,20 @@ h1, h2, p { margin: 0; }
 #fuego { position: absolute; left: 50%; top: 50%; width: 46%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: radial-gradient(circle, #fff3dc, #ffb066 18%, #ff6f2e 38%, #ff6f2e33 58%, #0000 70%); mix-blend-mode: screen; scale: var(--f, .12); transition: scale .5s; pointer-events: none; }
 .grito { position: absolute; left: 0; right: 0; text-align: center; pointer-events: none; font: 600 clamp(44px, 12.4vw, 150px)/1 var(--titulo); color: #ffe6cf; text-shadow: 0 0 24px #ff6f2e, 0 0 90px #ff6f2e; animation: late .5s infinite alternate; z-index: 2; }
 @keyframes late { to { scale: 1.05; } }
-.ritual .txt { position: absolute; bottom: max(16px, 3vh); left: 16px; right: 16px; text-align: center; min-height: 0; font-weight: 700; z-index: 2; }
+.ritual .dice { position: absolute; z-index: 2; inset: auto 0 0; justify-content: center; padding: 70px 18px max(16px, 2.6vh); background: linear-gradient(#050a0900, #050a09e0 60%); pointer-events: none; }
+.ritual .txt { flex: 0 1 auto; max-width: 24em; min-height: 0; font-size: clamp(23px, 3.6vmin, 36px); line-height: 1.22; font-weight: 700; }
 .ritual .aparte { position: absolute; top: 8px; right: 10px; z-index: 3; }
 .ritual::after { content: ""; position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: 0; background: radial-gradient(circle, #fff6e6, #ffb066 45%, #ff6f2e); transition: opacity .85s ease-in; }
 .ritual.arde::after { opacity: 1; }
 .m-palabra.bien .huecos button { color: #fff0dc; background: #4a1b08; text-shadow: 0 0 24px #ff6f2e, 0 0 50px #ff6f2e; transition: background .6s, color .6s; }
 .m-palabra.bien .placas { opacity: 0; transition: opacity .4s; }
-.fin { position: absolute; inset: 0; overflow-y: auto; display: grid; align-content: end; justify-items: center; text-align: center; gap: 14px; padding: 70px 18px max(20px, 4vh); }
+.fin { position: absolute; inset: 0; overflow-y: auto; display: grid; align-content: start; align-content: safe end; justify-items: center; text-align: center; gap: 14px; padding: 70px 18px max(20px, 4vh); }
 .fin.breve { align-content: center; pointer-events: none; animation: aparece 1s both; }
+.fin.breve.sale { animation: vase .6s both; }
+@keyframes vase { to { opacity: 0; } }
+.destello { position: absolute; inset: 0; background: radial-gradient(circle, #fff6e6, #ffb066 45%, #ff6f2e); animation: vase 1.4s ease-out both; }
+#ui > .destello { pointer-events: none; }
+.fin .fila { flex-wrap: wrap; justify-content: center; gap: 10px 14px; }
 .fin h2 { font: 600 clamp(42px, 8vw, 84px)/.9 var(--titulo); text-shadow: 0 0 40px #ff6f2e, 0 3px 14px #000; }
 .fin ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 22px; }
 .fin li { display: grid; justify-items: center; gap: 4px; font: 600 28px/1 var(--titulo); text-shadow: 0 2px 8px #000; }
@@ -222,8 +267,9 @@ h1, h2, p { margin: 0; }
 .fin .acertijo { font-size: 23px; font-weight: 700; }
 
 /* ---------- piezas en pantalla y panel del adulto ---------- */
-.capa { overflow-x: hidden; position: fixed; z-index: 9; inset: 0; background: #050a09f0; display: grid; place-items: center; align-content: center; gap: 16px; padding: 60px 16px 20px; overflow-y: auto; }
-.capa .cierra { position: absolute; right: 10px; top: 10px; }
+.capa { overflow-x: hidden; position: fixed; z-index: 9; inset: 0; background: #050a09f8; display: grid; place-items: center; align-content: start; align-content: safe center; gap: 16px; padding: 66px 16px 20px; overflow-y: auto; }
+.capa::before { content: ""; position: fixed; z-index: 1; inset: 0 0 auto; height: 68px; background: linear-gradient(#050a09 62%, #050a0900); pointer-events: none; }
+.capa .cierra { position: fixed; z-index: 2; right: 10px; top: 10px; }
 .hoja { background: #dcd6c2; color: #1b1a17; padding: 14px; box-shadow: 0 10px 40px #000; }
 .hoja svg { display: block; width: 100%; height: auto; }
 .cartas { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; width: min(620px, 100%); }
@@ -244,19 +290,40 @@ h1, h2, p { margin: 0; }
 .pasos h2 { font: 600 34px/1 var(--titulo); }
 .pasos ol { margin: 0; padding-left: 1.3em; display: grid; gap: 12px; }
 .pasos svg { width: 1.25em; height: 1.25em; vertical-align: -.22em; }
+.secretos { width: min(700px, 100%); }
+.secretos h2 { font: 600 clamp(38px, 6vw, 56px)/1 var(--titulo); margin-bottom: 18px; }
+.secretos ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+.secretos h3 { margin: 0 0 2px; font: 600 27px/1.1 var(--titulo); color: #ff9a63; }
+.secretos p { font-size: 20px; line-height: 1.35; text-wrap: pretty; }
+#panel .ajuste { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px 14px; }
+#panel .ajuste .cara { width: 84px; grid-row: span 2; }
+#panel .ajuste label { display: block; min-height: 0; grid-column: 2 / 4; line-height: 1.25; }
+#panel .ajuste output { font-weight: 700; color: var(--brasa); }
+#panel .ajuste input { width: 100%; height: 44px; }
+#panel .nota { margin-top: -6px; font-size: 16px; line-height: 1.3; color: var(--bruma); }
 #panel .saltos { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
 #panel label { display: flex; gap: 12px; align-items: center; min-height: 48px; }
 #panel input { width: 26px; height: 26px; accent-color: var(--brasa); flex: none; }
 
-/* ---------- pantallas anchas y móviles tumbados ---------- */
-@media (min-width: 820px) {
+/* ---------- tabletas: letra para leer entre cuatro ---------- */
+@media (min-width: 600px) and (min-height: 600px) {
+  .ficha { gap: 14px; padding: 0 max(28px, 50vw - 330px) 34px; }
+  .ficha .txt { font-size: 24px; line-height: 1.3; } .dirige, .ficha .fina { font-size: 20px; } .ficha .fina:first-child { padding-left: 0; }
+  .candado .txt { font-size: 26px; } .sobre .txt { font-size: 25px; } .candado .fina, .cielo .fina { font-size: 20px; }
+}
+/* ---------- pantallas anchas (el texto a un lado y la escena al otro) y móviles tumbados ---------- */
+@media (min-width: 820px) and (orientation: landscape) {
   .ficha { inset: auto auto 34px 40px; width: min(520px, 44vw); padding: 0; }
   #velo { background: linear-gradient(to top, #0a1412d9, #0a141200 46%); }
   #velo::before { background: linear-gradient(to right, #0a1412f2, #0a1412b3 30%, #0a141200 60%); }
   [data-v=ficha] #velo::before, [data-v=portada] #velo::before { opacity: 1; }
   .portada { justify-items: start; text-align: left; padding-left: 48px; }
   .portada .fila { justify-content: flex-start; margin-left: -20px; }
-  .candado .txt { font-size: 26px; }
+  .ficha::before { inset: -110px -130px -60px -60px; background: radial-gradient(farthest-side at 38% 55%, #0a1412ed 45%, #0a1412a3 72%, #0a141200); }
+  [data-paso=t2][data-v=ficha] #escena :is(img, video) { object-position: 0 40%; }                 /* la maestra se aparta para que se lea la receta */
+}
+@media (max-width: 599px) {
+  .fin ul { display: grid; width: 100%; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; } .fin li { align-content: start; font-size: clamp(17px, 5vw, 28px); overflow-wrap: anywhere; } .fin .meda { width: min(100%, 72px); } .fin .acertijo { font-size: 21px; }
 }
 @media (max-height: 520px) and (orientation: landscape) {
   body { font-size: 17px; }
@@ -267,12 +334,15 @@ h1, h2, p { margin: 0; }
   .ficha { inset: auto auto 8px 0; width: min(430px, 56vw); padding: 0 16px; gap: 5px; }
   .ficha h2 { font-size: 32px; } .txt { font-size: 17px; min-height: 0; }
   .brasa { min-height: 46px; font-size: 19px; }
-  .candado { inset: 6px 0 0; gap: 2px; } .candado .txt { font-size: 18px; min-height: 0; padding: 0 60px; }
+  .candado { inset: 6px 0 0; gap: 2px; } .candado::before { inset: -6px 0 0; } .candado .dice { justify-self: stretch; padding: 0 262px 0 58px; } .candado .txt { font-size: 18px; min-height: 0; }
   .mando { gap: 8px; } .teclas { grid-template-columns: repeat(8, auto); gap: 8px; } .m-huellas .teclas { grid-template-columns: repeat(4, auto); }
   .tecla { width: 54px; font-size: 26px; } .huecos span, .huecos button, .m-palabra .huecos button { height: 50px; }
   .mando.lado { grid-template-columns: auto auto; justify-content: center; align-items: center; gap: 26px; } .cruceta .tecla { width: 58px; }
   .frascos button { width: 96px; } .ruedas button { height: 40px; } .ruedas output { font-size: 46px; }
   #sub { min-height: 110px; padding-bottom: 62px; } .sigue { bottom: 8px; }
+  .cara { width: 74px; } .pocima { display: none; } .presenta { padding: 6px 10px 112px; } .presenta div { width: calc(100vh - 118px); }
+  .oye { gap: 10px; } .oye .meda { width: 96px; margin-bottom: 26px; } .ritual .dice { padding-bottom: 8px; } .ritual .txt { font-size: 19px; } .ritual .cara { width: 60px; }
+  .fin { padding: 10px 18px; gap: 8px; } .fin h2 { font-size: 52px; } .fin .meda { width: 58px; } .fin li { font-size: 24px; } .fin .acertijo { font-size: 20px; }
   .dones .meda { width: 66px; } .dones ul { grid-template-columns: repeat(4, minmax(0, 1fr)); } .dones { padding-top: 14px; gap: 8px; }
 }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01s !important; animation-iteration-count: 1 !important; } #puerta.abre .a1, #puerta.abre .a2 { transform: none; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01s !important; animation-iteration-count: 1 !important; } .titulo { animation: none !important; } #puerta.abre .a1, #puerta.abre .a2 { transform: none; } }

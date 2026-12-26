@@ -12,6 +12,8 @@ Si vas a jugar, no mires el código: están las respuestas.
 2. Toca «Instalar en este aparato». En un iPad tiene que ser desde Safari: Compartir y «Añadir a pantalla de inicio».
 3. Ábrelo desde el icono nuevo y espera a que la portada diga que ya funciona sin wifi.
 
+Si suena por un altavoz bluetooth y los labios se adelantan a la voz, deja pulsado el farol tres segundos: en el panel del adulto se pueden retrasar.
+
 La partida y los nombres se guardan solo en ese aparato.
 
 ## Cambiar algo

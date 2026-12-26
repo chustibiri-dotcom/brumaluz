@@ -20,31 +20,36 @@
     { id: 'zorro', art: 'el', n: 'Zorro', que: 'Descifra palabras y números', x: 69.6, y: 69, tecla: 'L' }
   ];
   const PRUEBAS = {
-    t1: { titulo: 'El pergamino roto', lider: 0, foto: 'salon', video: 'salon', cara: 'tiberio', ok: 't1ok', ley: 'La luz rebota.', fases: [
+    t1: { titulo: 'El pergamino roto', lider: 0, foto: 'salon', video: 'salon', amb: 'viento', cara: 'tiberio', ok: 't1ok', ley: 'La luz rebota.', fases: [
       { voz: 't1', pistas: ['t1h1', 't1h2', 't1h3'], candado: 'letras', boton: 'Ya sabemos la palabra', pide: 'Tocad las letras de la palabra.',
         texto: 'Encontrad los cuatro trozos, juntadlos y enseñádselos a quien siempre os imita.' }] },
-    t2: { titulo: 'Un amanecer en un vaso', lider: 2, foto: 'alquimista', video: 'alquimista', habla: 'alquimista_habla', cara: 'alquimista', ok: 't2ok', ley: 'La luz cambia de color cuando cambia lo que toca.', fases: [
+    t2: { titulo: 'Un amanecer en un vaso', lider: 2, foto: 'alquimista', video: 'alquimista', peli: true, amb: 'caldera', cara: 'alquimista', ok: 't2ok', ley: 'La luz cambia de color cuando cambia lo que toca.', fases: [
       { voz: 't2', pistas: ['t2h1', 't2h2', 't2h3'], candado: 'frascos', boton: 'Ya hemos visto los colores', pide: '¿De qué color se puso el vaso cada vez? Tocad los frascos.',
         texto: 'Agua, polvo de sol, polvo de luna y lágrimas ácidas. Fijaos en el color después de cada paso.' }] },
-    t3: { titulo: 'Las bestias de la Bruma', lider: 1, foto: 'patio', cara: 'tiberio', ok: 't3ok', ley: 'La luz se dobla cuando cruza el agua.', fases: [
+    t3: { titulo: 'Las bestias de la Bruma', lider: 1, foto: 'patio', amb: 'nieve', cara: 'tiberio', ok: 't3ok', ley: 'La luz se dobla cuando cruza el agua.', fases: [
       { voz: 't3a', pistas: ['t3h1'], boton: 'Ya tenemos las cuatro',
         texto: 'Buscad las cuatro huellas por toda la casa y traedlas aquí.' },
       { voz: 't3b', pistas: ['t3h2'], candado: 'huellas', boton: 'Ya están en orden', pide: 'Tocad las huellas en el orden en que han sonado.', sonidos: true,
         texto: 'Escuchad a las bestias y poned las huellas en el mismo orden.' },
       { voz: 't3c', pistas: ['t3h3', 't3h4'], candado: 'flechas', boton: 'Ya hemos visto las flechas', pide: '¿Hacia dónde apuntan de verdad? Seguid el orden de las bestias.',
         texto: 'Dad la vuelta a las huellas y mirad cada flecha a través de un vaso con agua. La raya gruesa es el suelo.' }] },
-    t4: { titulo: 'El número partido', lider: 3, foto: 'archivo', video: 'archivo', cara: 'tiberio', ok: 't4ok', ley: 'La luz atraviesa lo que parecía cerrado.', fases: [
+    t4: { titulo: 'El número partido', lider: 3, foto: 'archivo', video: 'archivo', amb: 'reloj', cara: 'tiberio', ok: 't4ok', ley: 'La luz atraviesa lo que parecía cerrado.', fases: [
       { voz: 't4', pistas: ['t4h1', 't4h2', 't4h3'], candado: 'ruedas', boton: 'Ya sabemos el número', pide: 'Girad las ruedas hasta formar el número.',
         texto: 'Buscad las dos mitades donde guardáis los sueños. Juntas, y con una luz detrás, lo dicen todo.' }] },
-    t5: { titulo: 'El ojo del observatorio', lider: -1, foto: 'observatorio', video: 'observatorio', cara: 'tiberio', ok: 't5ok', ley: 'La luz llega, por muy lejos que esté.', fases: [
+    t5: { titulo: 'El ojo del observatorio', lider: -1, foto: 'observatorio', video: 'observatorio', amb: 'engranajes', cara: 'tiberio', ok: 't5ok', ley: 'La luz llega, por muy lejos que esté.', fases: [
       { voz: 't5', pistas: ['t5h1', 't5h2', 't5h3'], candado: 'cielo', boton: 'Ya hemos visto las estrellas', pide: 'Tocad en el cielo la constelación del telescopio.',
         texto: 'Mirad por el telescopio hacia una lámpara, nunca hacia el sol. Fijaos bien en el dibujo de las estrellas.' }] }
   };
 
+  const POCIMA = ['Agua', 'Polvo de sol', 'Polvo de luna', 'Lágrimas ácidas'];
+  const QUIEN = clip => clip.startsWith('t2') ? 'alquimista' : 'tiberio';      // de quién es cada voz
+  const frase = clip => SUB[clip].map(l => l[1]).join(' ');
+
   /* ================= la partida, guardada solo en este aparato ================= */
   const CLAVE = 'brumaluz-juego-2';
-  const nueva = () => ({ paso: 'inicio', fase: 0, nombres: ['', '', '', ''], seg: 0, sin: false, musica: true });
+  const nueva = () => ({ paso: 'inicio', fase: 0, nombres: ['', '', '', ''], seg: 0, sin: false, musica: true, labios: 0 });
   let E = nueva(), turno = 0, enPanel = false;
+  const otraVez = () => ({ ...nueva(), nombres: E.nombres, sin: E.sin, musica: E.musica, labios: E.labios });      // partida nueva, mismos ajustes
   const guarda = () => { try { localStorage.setItem(CLAVE, JSON.stringify(E)); } catch {} };
   const ganados = () => Math.max(0, Math.min(5, PASOS.indexOf(E.paso) - 3));
   const niebla = () => .82 - ganados() * .08;
@@ -77,20 +82,19 @@
   }
   const voces = k => Object.keys(DUR).filter(a => a.startsWith(k)).map(a => `a/${a}.mp3`);
   const SONIDOS = ['toque', 'golpe', 'cerrojo', 'acierto', 'chispa', 'rumor'];
-  const COMUN = [...SONIDOS.map(s => `a/${s}.mp3`), 'a/musica.mp3', 'i/cara_tiberio.webp', 'i/sellos.webp'];
-  const FINAL = ['i/ventanas_osc.webp', 'v/ventanas.mp4', 'i/ventanas.webp', 'v/faroles.mp4'];
-  const PORTAL = ['i/cerradura.webp', 'v/abre.mp4', 'v/horno.mp4'];
+  const COMUN = [...SONIDOS.map(s => `a/${s}.mp3`), 'a/musica.mp3', 'a/aun.mp3', 'i/boca_tiberio.webp', 'i/sellos.webp'];
+  const PORTAL = ['i/cerradura.webp', 'v/abre.mp4', 'v/horno.mp4', ...voces('no')];
   const HACE_FALTA = {
-    intro: ['i/torre_muerta.webp', 'i/torre.webp', 'a/intro1.mp3', 'v/apagon.mp4', 'i/tiberio.webp', 'a/intro2.mp3', 'v/tiberio_habla.mp4', 'a/dones.mp3'],
-    dones: ['i/tiberio.webp', 'v/tiberio_habla.mp4', 'a/dones.mp3', 'v/tiberio.mp4'],
-    t1: ['i/salon.webp', 'v/salon.mp4', ...voces('t1'), ...voces('no'), ...PORTAL],
-    t2: ['i/alquimista.webp', 'i/cara_alquimista.webp', 'v/alquimista_habla.mp4', 'v/alquimista.mp4', ...voces('t2'), ...voces('no'), ...PORTAL],
-    t3: ['i/patio.webp', 'v/bestias.mp4', ...voces('t3'), 'a/bestias.mp3', ...voces('no'), ...PORTAL],
-    t4: ['i/archivo.webp', 'v/archivo.mp4', ...voces('t4'), ...voces('no'), ...PORTAL],
-    t5: ['i/observatorio.webp', 'v/observatorio.mp4', ...voces('t5'), ...voces('no'), ...PORTAL],
-    orden: ['i/torre_muerta.webp', 'a/f0.mp3', 'a/f0h.mp3', ...voces('no')],
-    sellos: ['a/f1.mp3', 'a/s1.mp3', 'a/s2.mp3', 'a/s3.mp3', 'a/final.mp3', 'v/llama.mp4', 'i/torre.webp', ...FINAL],
-    fin: ['i/torre.webp', 'v/llama.mp4', 'a/final.mp3', ...FINAL]
+    intro: ['i/torre_muerta.webp', 'i/torre.webp', 'a/intro1.mp3', 'v/apagon.mp4', 'i/tiberio.webp', 'a/intro2.mp3', 'v/intro2.mp4', 'a/amb_viento.mp3', 'a/dones.mp3'],
+    dones: ['i/tiberio.webp', 'a/dones.mp3', 'v/tiberio.mp4', 'a/amb_viento.mp3'],
+    t1: ['i/salon.webp', 'v/salon.mp4', ...voces('t1'), 'a/amb_viento.mp3', ...PORTAL],
+    t2: ['i/alquimista.webp', 'v/t2.mp4', 'v/alquimista.mp4', 'i/pasos.webp', 'i/boca_alquimista.webp', ...voces('t2'), 'v/t2h1.mp4', 'v/t2h2.mp4', 'v/t2h3.mp4', 'a/amb_caldera.mp3', ...PORTAL],
+    t3: ['i/patio.webp', 'v/bestias.mp4', ...voces('t3'), 'a/bestias.mp3', 'a/amb_nieve.mp3', ...PORTAL],
+    t4: ['i/archivo.webp', 'v/archivo.mp4', ...voces('t4'), 'a/amb_reloj.mp3', ...PORTAL],
+    t5: ['i/observatorio.webp', 'v/observatorio.mp4', 'i/cielo.webp', ...voces('t5'), 'a/amb_engranajes.mp3', ...PORTAL],
+    orden: ['i/torre_muerta.webp', 'a/f0.mp3', 'a/f0h.mp3', 'a/amb_viento.mp3', ...voces('no')],
+    sellos: ['a/f1.mp3', 'a/s1.mp3', 'a/s2.mp3', 'a/s3.mp3', 'a/final.mp3', 'v/final.mp4', 'i/torre.webp', 'v/faroles.mp4'],
+    fin: ['i/torre_muerta.webp', 'a/final.mp3', 'v/final.mp4', 'i/torre.webp', 'v/faroles.mp4']
   };
   async function precarga() {                                 // todo, por orden de aparición, para no depender de la wifi a mitad de partida
     const desde = Math.max(1, PASOS.indexOf(E.paso)), orden = [...PASOS.slice(desde), ...PASOS.slice(1, desde)];
@@ -125,38 +129,92 @@
     const s = ctx.createBufferSource(), g = ctx.createGain(); g.gain.value = vol; s.buffer = BUF[n]; s.connect(g).connect(ctx.destination); s.start();
   }
   function musica(si) {
-    suena = si; if (!si || !E.musica) { mus.pause(); return; }
+    suena = si; ambiente(si ? PRUEBAS[E.paso]?.amb || (['intro', 'dones', 'orden'].includes(E.paso) ? 'viento' : '') : '');
+    if (!si || !E.musica) { mus.pause(); return; }
     const u = url('a/musica.mp3'); if (mus.dataset.u !== u) { mus.dataset.u = u; mus.src = u; }
     if (mus.paused) mus.play()?.catch(() => {});
   }
+  // Cada sala suena a algo: bajito, más aún mientras alguien habla, en bucle y con fundidos. El archivo trae una vuelta entera y un segundo más,
+  // así que el bucle casa siempre, aunque el navegador se coma un poco del principio.
+  const VUELTA = { viento: [26, .45], caldera: [23.8086, .4], nieve: [15.8, .45], reloj: [12.81, 1.4], engranajes: [18, .3] };      // segundos y volumen
+  let sala = { n: '' };
+  const asienta = t => sala.g?.gain.setTargetAtTime(VUELTA[sala.n][1] * (voces_ ? .4 : 1), ctx.currentTime, t);
+  async function ambiente(n) {
+    if (!ctx || !E.musica) n = '';
+    if (n === sala.n) return;
+    const { s: s0, g: g0 } = sala, yo = sala = { n };
+    if (s0) { g0.gain.setTargetAtTime(0, ctx.currentTime, .5); setTimeout(() => s0.stop(), 2600); }
+    if (!n) return;
+    try {
+      const ruta = `a/amb_${n}.mp3`; await trae(ruta);
+      const datos = await BL[ruta].arrayBuffer(), b = await new Promise((si, no) => ctx.decodeAudioData(datos, si, no));
+      if (sala !== yo) return;
+      const largo = VUELTA[n][0], s = yo.s = ctx.createBufferSource(), g = yo.g = ctx.createGain();
+      s.buffer = b; s.loop = true; s.loopStart = .3; s.loopEnd = .3 + largo;
+      g.gain.value = 0; asienta(1.2);
+      s.connect(g).connect(ctx.destination); s.start(0, .3);
+    } catch { if (sala === yo) sala = { n: '' }; }
+  }
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) { mus.pause(); for (const v of [vid, V1, V2]) { v._iba = !v.paused && !v.ended; v.pause(); } }
+    if (document.hidden) { mus.pause(); ctx?.suspend?.().catch?.(() => {}); if (voces_) voz.pause(); for (const v of [vid, V1, V2]) { v._iba = !v.paused && !v.ended; v.pause(); } }
     else { ctx?.resume?.().catch?.(() => {}); if (suena) musica(true); for (const v of [vid, V1, V2]) if (v._iba) v.play().catch(() => {}); if (voces_ && voz.paused && !voz.ended && !enPanel) voz.play().catch(() => {}); }
   });
   document.addEventListener('pointerdown', () => { if (ctx && ctx.state !== 'running') ctx.resume().catch(() => {}); if (suena && mus.paused) musica(true); }, true);
 
   // Dice un audio y va pintando sus subtítulos. Devuelve true si llega al final o se salta, y false si lo corta otra cosa.
-  // Si el navegador no deja sonar, los subtítulos siguen su curso con un reloj propio y la partida no se para.
-  function habla(clip, pinta, avisos = []) {
+  // «cara» es un retrato que mueve los labios, y «peli», el número de escena de un plano hablado: los dos van detrás de la voz.
+  // Si el navegador no deja sonar, todo sigue su curso con un reloj propio y la partida no se para.
+  function habla(clip, pinta, avisos = [], { cara = null, peli = 0 } = {}) {
     calla();
     return new Promise(fin => {
       const lineas = SUB[clip] || [], dur = DUR[clip] || 4, cola = [...avisos];
       let mudo = false, t0 = 0, antes = -1, i = -1, quieto = 0;
-      const h = voces_ = { fin: ok => { if (voces_ !== h) return; voces_ = null; clearInterval(h.r); voz.onended = voz.onerror = null; voz.pause(); fin(ok); } };
+      const h = voces_ = { fin: ok => {
+        if (voces_ !== h) return; voces_ = null; asienta(.8); clearInterval(h.r); cancelAnimationFrame(h.c); voz.onended = voz.onerror = null; voz.pause();
+        if (cara) gesto(cara, clip, -1); if (peli && peli === nFondo) { vid.pause(); vid.playbackRate = 1; }
+        fin(ok);
+      } };
+      asienta(.25);
+      const hora = () => mudo ? (performance.now() - t0) / 1000 : voz.currentTime;
       const enmudece = () => { if (voces_ === h && !mudo) { mudo = true; t0 = performance.now() - Math.max(0, antes) * 1000; } };
       voz.onended = () => h.fin(true); voz.onerror = enmudece;
       voz.src = url(`a/${clip}.mp3`);
       voz.play()?.catch(e => { if (e.name !== 'AbortError') enmudece(); });
       h.r = setInterval(() => {
         if (enPanel) { t0 += 80; return; }
-        const t = mudo ? (performance.now() - t0) / 1000 : voz.currentTime;
+        const t = hora();
         if (!mudo) { quieto = t === antes && !document.hidden ? quieto + 1 : 0; antes = t; if (quieto > 50) enmudece(); }
         while (cola.length && t >= cola[0][0]) cola.shift()[1]();
         let j = -1; while (j + 1 < lineas.length && lineas[j + 1][0] <= t + .05) j++;
         if (j !== i) { i = j; pinta?.(lineas[j]?.[1] ?? '', j); }
         if (mudo && t > dur + .3) h.fin(true);
       }, 80);
+      const cuadro = () => {
+        if (voces_ !== h) return; h.c = requestAnimationFrame(cuadro);
+        const t = hora(), anda = !enPanel && t > 0 && (mudo || !voz.paused), ya = t - E.labios / 1000;
+        if (cara) gesto(cara, clip, anda ? ya : -1);
+        if (peli && peli === nFondo) ata(anda, ya);
+      };
+      if (cara || peli) h.c = requestAnimationFrame(cuadro);
     });
+  }
+  // El vídeo persigue al audio, y nunca al revés: un desfase pequeño se corrige yendo un pelo más deprisa o más despacio; uno grande, de un salto.
+  let mirado = 0, saltado = 0;
+  function ata(anda, t) {
+    if (!anda || t < 0) { if (!vid.paused) vid.pause(); return; }
+    if (vid.ended || t >= vid.duration) return;
+    if (vid.paused) vid.play().catch(() => {});
+    vid.classList.add('ve');
+    const ya = performance.now(), d = vid.currentTime - t; if (ya - mirado < 150) return; mirado = ya;
+    if (Math.abs(d) > .3) { if (ya - saltado > 900) { saltado = ya; vid.currentTime = t + .12; } }
+    else vid.playbackRate = Math.abs(d) < .03 ? 1 : Math.max(.8, Math.min(1.2, 1 - d * 1.6));
+  }
+  // Un retrato son siete bocas en fila (cuál toca lo dice BOCA, en textos.js) y, debajo, las mismas con los ojos cerrados.
+  const retrato = q => { const c = document.createElement('i'); c.className = 'cara ' + q; return c; };
+  function gesto(c, clip, t) {
+    const ms = performance.now(); if (!(ms < c._ojo + 130)) c._ojo = ms + 1500 + Math.random() * 3200;
+    const p = `${(t < 0 ? 0 : +(BOCA[clip]?.[Math.floor(t * 15)] || 0)) / .06}% ${ms > c._ojo ? 100 : 0}%`;
+    if (c._p !== p) c.style.backgroundPosition = c._p = p;
   }
   const calla = () => voces_?.fin(false), salta = () => voces_?.fin(true);
 
@@ -170,15 +228,30 @@
   }
   async function fondo(f, video = '', bucle = true) {
     const id = ++nFondo;
-    if (QUIETO && bucle && !video.endsWith('_habla')) video = '';   // «reducir movimiento»: las salas, quietas
+    if (QUIETO && bucle) video = '';   // «reducir movimiento»: las salas, quietas
     if (bucle && video && vid.dataset.v === video && vid.classList.contains('ve')) return;
     const habia = vid.classList.contains('ve');
-    if (!video || bucle) { cambiaFoto(f); vid.classList.remove('ve', 'seco'); }
+    if (!video || bucle) { cambiaFoto(f); vid.classList.remove('ve', 'seco', 'peli'); }
     if (!video) { vid.dataset.v = ''; setTimeout(() => { if (id === nFondo) vid.pause(); }, 900); return; }
     if (bucle && habia) { await espera(900); if (id !== nFondo) return; }
-    vid.loop = bucle; vid.dataset.v = video; vid.src = url(`v/${video}.mp4`);
+    vid.loop = bucle; vid.playbackRate = 1; vid.dataset.v = video; vid.src = url(`v/${video}.mp4`);
     try { await vid.play(); if (id !== nFondo) return; vid.classList.toggle('seco', !bucle); vid.classList.add('ve'); if (!bucle) await espera(250); } catch {}
     if (id === nFondo && !bucle) cambiaFoto(f, vid.classList.contains('ve'));
+  }
+  // Prepara un plano hablado: la foto debajo y el vídeo listo en su primer fotograma, para que arranque a la vez que la voz.
+  // Devuelve su número de escena, o 0 si no puede ser.
+  async function pelicula(f, clip, corte = false) {
+    const id = ++nFondo, habia = vid.classList.contains('ve');
+    cambiaFoto(f); vid.classList.toggle('seco', corte); vid.classList.remove('ve', 'peli');
+    if (habia && !corte) { await espera(900); if (id !== nFondo) return 0; }
+    vid.loop = false; vid.playbackRate = 1; vid.dataset.v = clip; vid.src = url(`v/${clip}.mp4`);
+    const listo = vid.play().then(async () => {
+      if (id !== nFondo) return false;
+      vid.pause(); const ya = new Promise(si => vid.addEventListener('seeked', si, { once: true })); vid.currentTime = 0;
+      await Promise.race([ya, espera(600)]); return true;
+    }, () => false);
+    if (!await Promise.race([listo, espera(4000)]) || id !== nFondo) return 0;
+    vid.classList.add('peli'); return id;
   }
   // Al acertar, la placa se parte y detrás gira el fuego: un vídeo para abrir y otro en bucle que lo releva sin que se note.
   async function portal() {
@@ -219,21 +292,31 @@
   });
   const SALTAR = '<div class="narra"><button class="fina" data-a="salta">Saltar</button></div>';
   function subt(cara) {
-    SUBT.innerHTML = `${cara ? `<img src="i/cara_${cara}.webp" alt="">` : ''}<p></p>`; SUBT.hidden = false;
+    SUBT.innerHTML = '<p></p>'; if (cara) SUBT.prepend(cara); SUBT.hidden = false;
     const p = $('p', SUBT); return t => { p.textContent = t; };
   }
-  async function narra(clip, cara, avisos) {
-    const yo = turno;
-    ui(SALTAR, { salta });
-    await habla(clip, subt(cara), avisos);
+  // Una voz a pantalla completa. Con «escena», quien habla sale en vídeo; si no puede ser, o si no la hay, sale su retrato.
+  async function narra(clip, cara, { avisos = [], escena = '', antes = '' } = {}) {
+    const yo = turno; let ya = false; ui(antes + SALTAR, { salta: () => { ya = true; salta(); } });      // también si saltan mientras se prepara el vídeo
+    const peli = escena ? await pelicula(escena, clip) : 0; if (yo !== turno) return false;
+    const c = cara && !peli ? retrato(cara) : null;
+    if (!ya) await habla(clip, subt(c), avisos, { cara: c, peli });
     if (yo !== turno) return false;
     SUBT.hidden = true; return true;
+  }
+  // Un mensaje dentro de una pantalla: al lado del texto asoma quien lo dice, moviendo los labios.
+  const mensaje = t => `<div class="dice"><p class="txt" aria-live="polite">${t}</p></div>`;
+  const quita = (p, t) => { p.textContent = t; $('.cara', p.parentNode)?.remove(); };
+  function dice(p, clip, { peli = 0, aLineas = false } = {}) {
+    quita(p, aLineas ? '' : frase(clip));
+    const cara = peli ? null : retrato(QUIEN(clip)); if (cara) p.before(cara);
+    return habla(clip, aLineas ? t => { p.textContent = t; } : null, [], { cara, peli });
   }
   const quien = i => E.nombres[i] ? `<b>${esc(E.nombres[i])}</b>, ${DON[i].art} ${DON[i].n}` : `<b>${DON[i].art} ${DON[i].n}</b>`;
 
   /* ================= los pasos ================= */
   function ve(paso, directo = false, fase = 0) {
-    E.paso = paso; E.fase = fase; guarda(); calla(); SUBT.hidden = true; document.body.classList.remove('tapado');
+    E.paso = paso; E.fase = fase; guarda(); calla(); SUBT.hidden = true; document.body.classList.remove('tapado'); document.body.dataset.paso = paso;
     if (paso === 'inicio') portada();
     else if (PRUEBAS[paso]) prueba(paso, directo);
     else ({ intro, dones, orden, sellos, fin })[paso](directo);
@@ -256,7 +339,7 @@
         await carga(medias ? E.paso : 'intro'); if (yo !== turno) return;
         if (medias) ve(E.paso, true, E.fase); else { E.seg = 0; ve('intro'); }
       },
-      cero: () => { E = { ...nueva(), nombres: E.nombres, sin: E.sin, musica: E.musica }; guarda(); portada(); },
+      cero: () => { E = otraVez(); guarda(); portada(); },
       grande: async b => { try { await document.documentElement.requestFullscreen(); } catch {} b.remove(); }
     });
     pintaGuardado();
@@ -266,38 +349,45 @@
     const yo = ++turno;
     puerta(false); barra(false); fondo('torre'); bruma(.12, 1); ascuas(26);
     const apaga = () => { fondo('torre_muerta', 'apagon', false); bruma(1.15, 8); ascuas(0); };
-    if (!await narra('intro1', '', [[10.9, apaga]])) return;
+    const titulo = () => UI.insertAdjacentHTML('afterbegin', '<h1 class="titulo">La última noche de Brumaluz</h1>');
+    if (!await narra('intro1', '', { avisos: [[10.9, apaga], [15.3, titulo]] })) return;
     bruma(.7, 3); ascuas(14); musica(true);
-    fondo('tiberio', 'tiberio_habla');
-    if (await narra('intro2', '') && yo === turno) ve('dones');
+    if (await narra('intro2', 'tiberio', { escena: 'tiberio' }) && yo === turno) ve('dones');
   }
 
-  function dones(directo) {
-    ++turno; puerta(false); barra(false); fondo('tiberio', directo ? 'tiberio' : 'tiberio_habla'); bruma(.6); ascuas(14); musica(true);
-    ui(`<section class="dones"><h2>Elegid vuestro don</h2><p class="txt"></p><ul>${DON.map((d, i) => `<li><i class="meda ${d.id}"></i><b>${d.n}</b><small>${d.que}</small>
+  async function dones(directo) {
+    const yo = ++turno; puerta(false); barra(false); bruma(.6); ascuas(14); musica(true);
+    if (!directo) {                                           // Tiberio los presenta, y cada medallón se enciende cuando lo nombra
+      fondo('tiberio');
+      const luz = i => $$('.presenta .meda').forEach((m, j) => m.classList.toggle('on', i === j || i > 3));
+      if (!await narra('dones', 'tiberio', { avisos: [[3.64, () => luz(0)], [6.4, () => luz(1)], [9.33, () => luz(2)], [12.4, () => luz(3)], [15.4, () => luz(4)]],
+        antes: `<section class="presenta"><div>${DON.map(d => `<i class="meda ${d.id}" style="left:${d.x}%;top:${d.y}%"></i>`).join('')}</div></section>` })) return;
+    }
+    if (yo !== turno) return;
+    fondo('tiberio', 'tiberio');
+    ui(`<section class="dones"><h2>Elegid vuestro don</h2><p class="txt">Un don y un nombre para cada uno.</p><ul>${DON.map((d, i) => `<li><i class="meda ${d.id}"></i><b>${d.n}</b><small>${d.que}</small>
       <input id="n${i}" maxlength="14" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" placeholder="Nombre" aria-label="Nombre de quien tiene el don: ${d.n}" value="${esc(E.nombres[i])}"></li>`).join('')}</ul>
       <button class="brasa" data-a="listos">Estamos listos</button></section>`, { listos: () => ve('t1') });
     $$('.dones input').forEach((n, i) => { n.oninput = () => { E.nombres[i] = n.value.trim(); guarda(); }; n.onkeydown = e => { if (e.key === 'Enter') n.blur(); }; });
-    const p = $('.dones .txt'), li = $$('.dones li'), luz = i => li.forEach((l, j) => l.classList.toggle('on', i === j));
-    if (directo) p.textContent = 'Un don y un nombre para cada uno.';
-    else habla('dones', t => { p.textContent = t; }, [[3.64, () => luz(0)], [6.4, () => luz(1)], [9.33, () => luz(2)], [12.4, () => luz(3)], [15.3, () => luz(-1)]]).then(ok => { luz(-1); if (ok) { p.textContent = 'Un don y un nombre para cada uno.'; fondo('tiberio', 'tiberio'); } });
   }
 
   async function prueba(k, directo) {
     const yo = ++turno, p = PRUEBAS[k], f = p.fases[E.fase];
     puerta(false); barra(true); bruma(niebla()); ascuas(10 + ganados() * 7); musica(true);
-    if (k === 't3' && !E.fase && !directo) fondo('patio', 'bestias', false); else fondo(p.foto, !directo && p.habla || p.video);
+    if (k === 't3' && !E.fase && !directo) fondo('patio', 'bestias', false); else if (directo || !p.peli) fondo(p.foto, p.video);
     if (!directo) {
-      if (!await narra(f.voz, p.cara === p.foto ? '' : p.cara)) return;
+      if (!await narra(f.voz, p.cara, { escena: p.peli ? p.foto : '' })) return;
       if (f.sonidos && !await oyeBestias()) return;
     }
     if (yo === turno) ficha(k);
   }
-  async function oyeBestias() {
-    const yo = turno; musica(false); bruma(1.35, 1.2);
-    const ok = await narra('bestias', '');
-    if (yo === turno) { bruma(niebla()); musica(true); }
-    return ok;
+  async function oyeBestias() {                               // a oscuras y en silencio: solo se oyen ellas
+    const yo = turno; musica(false); bruma(1.35, 1.2); SUBT.hidden = true;
+    ui(`<section class="oye"><i class="meda murcielago"></i><p></p><ol>${'<li></li>'.repeat(4)}</ol></section>${SALTAR}`, { salta });
+    const p = $('.oye p'), li = $$('.oye li');
+    await habla('bestias', (t, j) => { p.textContent = t; li.forEach((l, i) => l.classList.toggle('on', i <= j)); });
+    if (yo !== turno) return false;
+    bruma(niebla()); musica(true); return true;
   }
 
   // La ficha se queda en pantalla mientras juegan con las cosas de verdad.
@@ -305,18 +395,20 @@
   let P = { id: '' };
   function ficha(k) {
     const p = PRUEBAS[k], f = p.fases[E.fase], id = k + E.fase;
-    if (P.id !== id) P = { id, usadas: 0, desde: Date.now() };
-    if (p.habla) fondo(p.foto, p.video);
-    ui(`<section class="ficha"><h2>${p.titulo}</h2><p class="txt" aria-live="polite">${f.texto}</p>
+    if (P.id !== id) P = { id, usadas: 0, desde: Date.now(), hechos: [] };
+    if (p.peli) fondo(p.foto, p.video);
+    ui(`<section class="ficha"><h2>${p.titulo}</h2>${mensaje(f.texto)}
+      ${k === 't2' ? `<ol class="pocima">${POCIMA.map((n, i) => `<li><button data-a="paso" data-i="${i}" aria-pressed="${!!P.hechos[i]}"><i style="background-position:${i / .03}% 0"></i><b>${i + 1}. ${n}</b><small>${esc(E.nombres[i] || DON[i].n)}</small></button></li>`).join('')}</ol>` : ''}
       <p class="dirige">${p.lider < 0 ? DON.map(d => `<i class="meda ${d.id}"></i>`).join('') + '<span>Esta la dirigís los cuatro</span>' : `<i class="meda ${DON[p.lider].id}"></i><span>Dirige ${quien(p.lider)}</span>`}</p>
       <div class="fila"><button class="fina" data-a="otra">Escuchar otra vez</button><button class="fina pista" data-a="pista"><i></i><span>Pedir ayuda</span></button></div>
       ${f.sonidos ? '<button class="metal" data-a="bestias">Escuchar a las bestias</button>' : ''}
       ${E.sin ? '<button class="metal" data-a="pieza">Ver las piezas</button>' : ''}
       <button class="brasa" data-a="listo">${f.boton}</button></section>`, {
-      otra: async () => { if (p.habla) fondo(p.foto, p.habla); if (await narra(f.voz, p.cara === p.foto ? '' : p.cara)) ficha(k); },
+      otra: async () => { if (await narra(f.voz, p.cara, { escena: p.peli ? p.foto : '' })) ficha(k); },
+      paso: b => { const i = b.dataset.i; b.setAttribute('aria-pressed', P.hechos[i] = !P.hechos[i]); },
       bestias: async () => { if (await oyeBestias()) ficha(k); },
       pieza: () => pieza(k),
-      pista: () => ayuda(f.pistas, $('.ficha .txt')),
+      pista: () => ayuda(f.pistas, $('.ficha .txt'), p.peli ? p : null),
       listo: () => { calla(); if (f.candado === 'cielo') cielo(k); else if (f.candado) candado(k); else { fx('acierto', .8); ve(k, false, E.fase + 1); } }
     });
     pulsoAyuda(f.pistas);
@@ -329,34 +421,32 @@
     };
     mide(); reloj = setInterval(mide, 400);
   }
-  function ayuda(pistas, p) {
-    const lista = Date.now() - P.desde >= CARGA;
-    if (P.usadas < pistas.length && lista) { P.usadas++; P.desde = Date.now(); }
-    else if (!P.usadas) { p.textContent = 'La ayuda llegará cuando se llene el círculo. Mientras, contadles a los demás lo que se os ocurra.'; return; }
-    const c = pistas[P.usadas - 1]; p.textContent = SUB[c].map(l => l[1]).join(' '); habla(c);
+  async function ayuda(pistas, p, sala) {                     // «sala»: si quien ayuda está ahí delante, contesta en vídeo (en un móvil de pie la taparía el texto)
+    if (P.usadas < pistas.length && Date.now() - P.desde >= CARGA) { P.usadas++; P.desde = Date.now(); }
+    const c = P.usadas ? pistas[P.usadas - 1] : 'aun'; calla();
+    const peli = sala && c !== 'aun' && innerWidth > 599 ? await pelicula(sala.foto, c, true) : 0;
+    if (p.isConnected && await dice(p, c, { peli }) && peli === nFondo && p.isConnected) fondo(sala.foto, sala.video);
   }
 
   /* ================= las cerraduras ================= */
   function candado(k) {
     const f = PRUEBAS[k].fases[E.fase], yo = turno;
     puerta(true); bruma(.35); SUBT.hidden = true;
-    ui(`<section class="candado"><p class="txt" aria-live="polite">${f.pide}</p><div class="mando m-${f.candado}"></div><div class="fila"><button class="fina" data-a="vuelve">Volver a la prueba</button></div></section>`,
+    ui(`<section class="candado">${mensaje(f.pide)}<div class="mando m-${f.candado}"></div><div class="fila"><button class="fina" data-a="vuelve">Volver a la prueba</button></div></section>`,
       { vuelve: () => { calla(); puerta(false); bruma(niebla()); ficha(k); } });
     const z = $('.mando'), p = $('.candado .txt');
     CANDADO[f.candado](z, {
-      dice: t => { p.textContent = t; },
+      dice: t => quita(p, t),
       bien: () => { if (yo !== turno) return; if (E.fase < PRUEBAS[k].fases.length - 1) { fx('cerrojo'); estalla(); ve(k, false, E.fase + 1); } else abierta(k); },
-      mal: (clip, t) => falla(p, clip, t, f.pide)
+      mal: clip => falla(p, clip, f.pide)
     });
   }
   let nNo = 0;
-  async function falla(p, clip, texto, pide) {
+  async function falla(p, clip, pide) {
     fx('golpe'); try { navigator.vibrate?.(90); } catch {}
     PUERTA.classList.remove('mal'); void PUERTA.offsetWidth; PUERTA.classList.add('mal');
     bruma(1.25, .3); setTimeout(() => { if (PUERTA.classList.contains('ve')) bruma(.35, 2.5); }, 900);
-    clip ||= 'no' + (nNo++ % 3 + 1);
-    p.textContent = texto || SUB[clip].map(l => l[1]).join(' ');
-    if (await habla(clip) && p.isConnected) { await espera(1800); if (p.isConnected && !voces_) p.textContent = pide; }
+    if (await dice(p, clip || 'no' + (nNo++ % 6 + 1)) && p.isConnected) { await espera(1500); if (p.isConnected && !voces_) quita(p, pide); }
   }
   // Huecos que se van llenando con teclas: sirve para letras, huellas y flechas.
   function secuencia(z, n, pon, comprueba, unicas) {
@@ -380,7 +470,7 @@
       z.innerHTML = huecos(6) + `<div class="teclas">${[...'AOINSCEM'].map(l => `<button class="tecla" data-k="${l}" data-t="${l}" aria-label="${l}">${PIEZAS.letra(l)}</button>`).join('')}</div>` + BORRA;
       secuencia(z, 6, PIEZAS.letra, v => {
         if (v.join('') === 'COCINA') { c.bien(); return true; }
-        if (v.join('') === 'ANICOC') c.mal('no2', 'Casi. Así se ve en el papel. ¿Y en el espejo?'); else c.mal();
+        c.mal(v.join('') === 'ANICOC' ? 't1x' : '');
       });
     },
     huellas(z, c) {
@@ -434,7 +524,7 @@
   function cielo(k) {
     const f = PRUEBAS[k].fases[0], yo = ++turno; let tapado = false, hecho = false;
     bruma(.3, 1.5); SUBT.hidden = true;
-    ui(`<section class="cielo"><svg role="group" aria-label="Cielo estrellado"></svg><div class="sobre"><p class="txt" aria-live="polite">${f.pide}</p><div class="fila"><button class="fina" data-a="vuelve">Volver a la prueba</button></div></div></section>`,
+    ui(`<section class="cielo"><svg role="group" aria-label="Cielo estrellado"></svg><div class="sobre">${mensaje(f.pide)}<div class="fila"><button class="fina" data-a="vuelve">Volver a la prueba</button></div></div></section>`,
       { vuelve: () => { if (hecho) return; calla(); document.body.classList.remove('tapado'); removeEventListener('resize', pinta); prueba(k, true); } });
     const s = $('.cielo svg'), p = $('.cielo .txt');
     const pinta = () => {
@@ -442,7 +532,7 @@
       const W = innerWidth, H = innerHeight, ancho = W > H, C = ancho ? 4 : 2, F = ancho ? 2 : 4, arr = H < 520 ? 12 : 64, cw = W / C, ch = (H - arr - (H < 520 ? 96 : 150)) / F, m = Math.min(cw, ch) / 92;
       let q = 7; const az = () => (q = q * 16807 % 2147483647) / 2147483647;
       s.setAttribute('viewBox', `0 0 ${W} ${H}`);
-      s.innerHTML = Array.from({ length: Math.round(W * H / 5200) }, () => `<circle cx="${(az() * W).toFixed()}" cy="${(az() * H).toFixed()}" r="${(.5 + az() * .9).toFixed(1)}" fill="#cfe0ea" opacity="${(.25 + az() * .5).toFixed(2)}"/>`).join('') +
+      s.innerHTML = Array.from({ length: Math.round(W * H / 11000) }, () => `<circle cx="${(az() * W).toFixed()}" cy="${(az() * H).toFixed()}" r="${(.5 + az() * .9).toFixed(1)}" fill="#cfe0ea" opacity="${(.25 + az() * .5).toFixed(2)}"/>`).join('') +
         CIELO.map((o, i) => {
           const col = i % C, fila = i / C | 0, hueco = ancho && fila === 1 ? cw / 2 : !ancho && i === 6 ? cw / 2 : 0;
           const x = cw * (col + .5) + hueco + (az() - .5) * cw * .1, y = arr + ch * (fila + .5) + (az() - .5) * ch * .08;
@@ -456,15 +546,14 @@
       if (tapado || hecho || yo !== turno) return;
       const o = CIELO[g.dataset.i]; tapado = true; fx('toque');
       if (o.n === 'Casiopea') {
-        hecho = true; calla(); g.classList.add('si'); $$('.grupo', s).forEach(x => x !== g && x.classList.add('no')); fx('chispa'); p.textContent = 'Casiopea';
+        hecho = true; calla(); g.classList.add('si'); $$('.grupo', s).forEach(x => x !== g && x.classList.add('no')); fx('chispa'); quita(p, 'Casiopea');
         await espera(2300); removeEventListener('resize', pinta); if (yo === turno) { puerta(true); abierta(k); } return;
       }
       fx('golpe'); try { navigator.vibrate?.(90); } catch {}
       document.body.classList.add('tapado'); bruma(2.1, .6);
-      p.textContent = 'Esa no era, y la Bruma ha tapado las estrellas. Aprovechad para mirar otra vez por el telescopio.';
-      habla('no' + (nNo++ % 3 + 1)); await espera(9000); if (yo !== turno) return;
+      dice(p, 't5x'); await espera(9000); if (yo !== turno) return;
       bruma(.3, 1.6); await espera(1300); if (yo !== turno) return;
-      document.body.classList.remove('tapado'); tapado = false; p.textContent = f.pide;
+      document.body.classList.remove('tapado'); tapado = false; quita(p, f.pide);
     };
     s.addEventListener('click', e => { const g = e.target.closest('.grupo'); if (g) { g.blur(); toca(g); } });
     s.addEventListener('keydown', e => { const g = e.target.closest('.grupo'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toca(g); } });
@@ -479,7 +568,7 @@
     fx('acierto'); estalla(innerWidth / 2, innerHeight * .4, 90); barra(true);
     ui(`<section class="ley"><b class="silaba" role="img" aria-label="${TROZO[n]}">${PIEZAS.rotulo(TROZO[n])}</b><p>${p.ley}</p></section>${SALTAR}`, { salta });
     await espera(500); if (yo !== turno) return;
-    await habla(p.ok, subt(p.cara)); if (yo !== turno) return;
+    const cara = retrato(p.cara); await habla(p.ok, subt(cara), [], { cara }); if (yo !== turno) return;
     $('.narra', UI)?.remove(); SUBT.hidden = true;
     UI.insertAdjacentHTML('beforeend', '<button class="brasa sigue" data-a="sigue">Seguir</button>'); acc = { sigue: () => ve(E.paso) };
   }
@@ -487,12 +576,12 @@
   /* ---------- la palabra ---------- */
   async function orden(directo) {
     const yo = ++turno; puerta(false); barra(true); fondo('torre_muerta'); bruma(.95); ascuas(20); musica(true);
-    if (!directo && (!await narra('f0', 'tiberio') || yo !== turno)) return;
+    if (!directo && !await narra('f0', 'tiberio')) return;
     const v = [], pide = 'Poned los cinco trozos en su sitio.'; let pausa = false;
     P = { id: 'orden', usadas: 0, desde: Date.now() - CARGA / 2 };
-    ui(`<section class="candado"><p class="txt" aria-live="polite">${pide}</p><div class="mando m-palabra"><div class="huecos">${'<button data-h aria-label="Hueco"></button>'.repeat(5)}</div><div class="placas">${TROZO.map((s, i) => `<button data-p="${i}" aria-label="${s}">${PIEZAS.rotulo(s)}</button>`).join('')}</div></div>
+    ui(`<section class="candado">${mensaje(pide)}<div class="mando m-palabra"><div class="huecos">${'<button data-h aria-label="Hueco"></button>'.repeat(5)}</div><div class="placas">${TROZO.map((s, i) => `<button data-p="${i}" aria-label="${s}">${PIEZAS.rotulo(s)}</button>`).join('')}</div></div>
       <div class="fila"><button class="fina" data-a="otra">Escuchar otra vez</button><button class="fina pista" data-a="pista"><i></i><span>Pedir ayuda</span></button></div></section>`, {
-      otra: () => habla('f0', t => { p.textContent = t || pide; }).then(ok => { if (ok) p.textContent = pide; }),
+      otra: () => dice(p, 'f0', { aLineas: true }).then(ok => { if (ok) quita(p, pide); }),
       pista: () => ayuda(['f0h'], p)
     });
     pulsoAyuda(['f0h']);
@@ -504,7 +593,7 @@
       pinta(); if (v.length < 5) return;
       pausa = true; await espera(500); if (yo !== turno) return;
       if (igual(v.map(i => TROZO[i]), PALABRA)) { calla(); z.classList.add('bien'); fx('acierto'); estalla(); await espera(1900); if (yo === turno) ve('sellos'); return; }
-      z.classList.add('fallo'); fx('golpe'); p.textContent = SUB.no2[0][1]; habla('no2').then(ok => { if (ok && p.isConnected) p.textContent = pide; });
+      z.classList.add('fallo'); fx('golpe'); dice(p, 'no2').then(ok => { if (ok && p.isConnected) quita(p, pide); });
       await espera(1000); z.classList.remove('fallo'); v.length = 0; pinta(); pausa = false;
     });
   }
@@ -514,8 +603,8 @@
     const yo = ++turno, vivo = () => yo === turno; puerta(false); barra(false); bruma(.12, 3); ascuas(8); musica(true);
     fondo('torre_muerta');
     ui(`<section class="ritual"><div id="disco">${DON.map((d, i) => `<button data-i="${i}" style="left:${d.x}%;top:${d.y}%" aria-label="Sello: ${d.n}"><kbd hidden>${d.tecla}</kbd></button>`).join('')}<i id="fuego"></i></div>
-      <button class="fina aparte" data-a="salta">Saltar</button><p class="txt" aria-live="polite"></p></section>`, { salta });
-    const R = $('.ritual'), D = $('#disco'), p = $('.ritual .txt'), aparte = $('.aparte'), bs = $$('#disco button');
+      <button class="fina aparte" data-a="salta">Saltar</button><div class="dice"><i class="cara tiberio"></i><p class="txt" aria-live="polite"></p></div></section>`, { salta });
+    const R = $('.ritual'), D = $('#disco'), p = $('.ritual .txt'), cara = $('.ritual .cara'), aparte = $('.aparte'), bs = $$('#disco button');
     const dedos = new Map(), teclas = new Set(), fijos = new Set(); let uno = false, abierto = false;
     const puestos = () => new Set([...dedos.values(), ...teclas, ...fijos]);
     const pinta = () => { const s = puestos(); bs.forEach((b, i) => { const si = s.has(i); if (si && !b.classList.contains('on')) { fx('toque'); try { navigator.vibrate?.(30); } catch {} } b.classList.toggle('on', si); }); };
@@ -532,7 +621,7 @@
     addEventListener('pointerup', suelta); addEventListener('pointercancel', suelta); addEventListener('keydown', baja); addEventListener('keyup', sube); addEventListener('blur', borra);
     const limpia = () => { removeEventListener('pointerup', suelta); removeEventListener('pointercancel', suelta); removeEventListener('keydown', baja); removeEventListener('keyup', sube); removeEventListener('blur', borra); };
 
-    if (!directo) { await habla('f1', t => { p.textContent = t; }); if (!vivo()) return limpia(); }
+    if (!directo) { await habla('f1', t => { p.textContent = t; }, [], { cara }); if (!vivo()) return limpia(); }
     abierto = true; aparte.hidden = true;
     const tactil = matchMedia('(any-pointer: coarse)').matches || navigator.maxTouchPoints > 0;
     if (matchMedia('(any-pointer: fine)').matches) $$('kbd', D).forEach(k => { k.hidden = false; });
@@ -556,7 +645,7 @@
       let ok = await juntos(gritos ? 700 : 2400);
       if (ok) {
         const c = `s${gritos + 1}`; p.textContent = SUB[c][0][1]; D.style.setProperty('--b', 1.05); estalla(innerWidth / 2, innerHeight / 2, 24);
-        habla(c); ok = await juntos(DUR[c] * 1000 - 250);
+        habla(c, null, [], { cara }); ok = await juntos(DUR[c] * 1000 - 250);
         if (ok) { grito(true); ok = await juntos(3400); grito(false); }
       }
       if (!vivo()) break;
@@ -564,11 +653,11 @@
       else { desde = Date.now(); const s = puestos(), f = DON.filter((_, i) => !s.has(i)); D.style.setProperty('--b', .72); p.textContent = f.length === 1 ? `¡No soltéis! Falta ${f[0].art} ${f[0].n}.` : '¡No soltéis los sellos! Todos a la vez.'; }
     }
     limpia(); if (!vivo()) return;
-    p.textContent = ''; R.classList.add('arde'); await espera(900); if (vivo()) ve('fin');
+    $('.dice', R).remove(); R.classList.add('arde'); await espera(900); if (vivo()) ve('fin');
   }
 
   /* ---------- la Llama ---------- */
-  function fin(directo) {
+  async function fin(directo) {
     const yo = ++turno; musica(false); puerta(false); barra(false); $('#trozos').hidden = true; bruma(.02, 1.5); ascuas(80);
     const min = Math.max(1, Math.round(E.seg / 60));
     const heroes = `<ul>${DON.map((d, i) => `<li><i class="meda ${d.id}"></i>${esc(E.nombres[i] || d.n)}</li>`).join('')}</ul>`;
@@ -576,15 +665,25 @@
     const cierre = () => {
       if (cerrado || yo !== turno) return; cerrado = true; SUBT.hidden = true; fondo('torre', 'faroles');
       ui(`<section class="fin"><h2>La Llama ha vuelto a arder</h2>${heroes}<p class="acertijo">Vuestra recompensa os espera en la cueva donde siempre es invierno. Al abrir su puerta, se enciende una luz.</p>
-        <p>Faroleros de Brumaluz, lo habéis logrado en ${min} ${min === 1 ? 'minuto' : 'minutos'}.</p><button class="metal" data-a="inicio">Volver a la portada</button></section>`,
-        { inicio: () => { calla(); E = { ...nueva(), nombres: E.nombres, sin: E.sin, musica: E.musica }; guarda(); portada(); } });
+        <p>Faroleros de Brumaluz, lo habéis logrado en ${min} ${min === 1 ? 'minuto' : 'minutos'}.</p><div class="fila"><button class="metal" data-a="leyes">Los secretos de la luz</button><button class="metal" data-a="inicio">Volver a la portada</button></div></section>`,
+        { leyes: secretos, inicio: () => { calla(); E = otraVez(); guarda(); portada(); } });
     };
     if (directo) { cierre(); return; }
-    fondo('torre', 'llama', false); estalla(innerWidth / 2, innerHeight * .45, 160);
-    ui(SALTAR, { salta: cierre }); const s = subt('');       // al saltar, la música y el acertijo siguen sonando
-    const plano = (...x) => () => { if (!cerrado) fondo(...x); };
+    const peli = await pelicula('torre_muerta', 'final'); if (yo !== turno) return;
+    if (!peli) fondo('torre');
+    estalla(innerWidth / 2, innerHeight * .45, 160);
+    ui(SALTAR + '<div class="destello"></div>', { salta: cierre }); const s = subt(null);       // al saltar, la música y el acertijo siguen sonando
     const lema = () => { if (cerrado) return; UI.insertAdjacentHTML('afterbegin', `<section class="fin breve"><h2>Faroleros de Brumaluz</h2>${heroes}</section>`); estalla(innerWidth / 2, innerHeight * .5, 120); };
-    habla('final', s, [[6.6, plano('ventanas_osc')], [7.5, plano('ventanas', 'ventanas', false)], [14.3, plano('torre', 'faroles')], [25.2, lema], [33.2, () => $('.breve')?.remove()], [45.7, cierre]]).then(cierre);
+    habla('final', s, [[25.3, lema], [30.6, () => { const b = $('.breve'); b?.classList.add('sale'); setTimeout(() => b?.remove(), 650); }], [48.3, cierre]], { peli }).then(cierre);
+  }
+  // Para después de merendar: qué había de verdad detrás de cada ley.
+  function secretos() {
+    const L = [['El espejo', 'devuelve la luz sin desordenarla. Por eso lo veis todo igual, pero del revés.'],
+      ['El polvo de sol', 'es cúrcuma. Con el bicarbonato, que es lo contrario de un ácido, se pone roja. Con el limón, que es ácido, vuelve a ser amarilla. Y la espuma era gas, el mismo de los refrescos.'],
+      ['Un vaso redondo con agua', 'es una lupa. Si alejáis el dibujo, los rayos de luz se cruzan por el camino, y la izquierda pasa a la derecha.'],
+      ['El papel', 'deja pasar un poco de luz. Con la linterna detrás, las dos hojas se ven a la vez.'],
+      ['Casiopea', 'existe de verdad. De sus cinco estrellas, la luz de la más cercana salió de allí hace más de cincuenta años. Buscadla esta noche, mirando al norte.']];
+    capa(`<div class="secretos"><h2>Los secretos de la luz</h2><ol>${L.map(([a, b], i) => `<li><h3>${Object.values(PRUEBAS)[i].ley}</h3><p><b>${a}</b> ${b}</p></li>`).join('')}</ol></div>`);
   }
 
   /* ================= sin materiales: las piezas en pantalla ================= */
@@ -627,24 +726,33 @@
   FAROL.addEventListener('contextmenu', e => e.preventDefault());
   function panel() {
     if ($('#panel')) return;
-    enPanel = true; const hablaba = voces_ && !voz.paused; voz.pause();
+    enPanel = true; const hablaba = voces_ && !voz.paused, antes = E.sin; voz.pause();
     const NOMBRE = { intro: 'Introducción', dones: 'Los dones', t1: '1. Espejo', t2: '2. Poción', t3: '3. Bestias', t4: '4. Número', t5: '5. Estrellas', orden: 'La palabra', sellos: 'Los sellos', fin: 'Final' };
     const c = document.createElement('div'); c.className = 'capa'; c.id = 'panel';
     c.innerHTML = `<div class="hoja"><h2>Panel del adulto</h2><p>Se abre dejando pulsado el farol tres segundos.</p>
       <label><input type="checkbox" id="sin" ${E.sin ? 'checked' : ''}><span>Jugar sin materiales: las piezas se ven en la pantalla</span></label>
-      <label><input type="checkbox" id="conmusica" ${E.musica ? 'checked' : ''}><span>Música de fondo</span></label>
+      <label><input type="checkbox" id="conmusica" ${E.musica ? 'checked' : ''}><span>Música y sonido de fondo</span></label>
+      <div class="ajuste"><i class="cara tiberio"></i><label for="labios">Los labios van por delante de la voz: retrasarlos <output>${(E.labios / 1000).toFixed(2).replace('.', ',')}</output> s</label>
+        <input type="range" id="labios" min="-100" max="600" step="20" value="${E.labios}"><button class="metal" data-prueba>Probar</button></div>
+      <p class="nota">Suele pasar con altavoces bluetooth. Dadle a «Probar» y moved la barra hasta que cuadren.</p>
       <h3>Saltar a otra parte</h3><div class="saltos">${Object.keys(NOMBRE).map(k => `<button class="metal" data-ir="${k}">${NOMBRE[k]}</button>`).join('')}</div>
       <button class="metal" data-cero>Empezar de cero</button><button class="brasa" data-cierra>Volver al juego</button></div>`;
     document.body.append(c);
-    const cierra = () => { c.remove(); enPanel = false; };
+    const cara = $('.ajuste .cara', c); let muestra = null;
+    const cierra = () => { muestra?.pause(); c.remove(); enPanel = false; };
     c.addEventListener('click', async e => {
       const b = e.target.closest('button'); if (!b) return;
       if (b.dataset.ir) { cierra(); calla(); if (!ctx) { despierta(); turno++; await carga(b.dataset.ir); } ve(b.dataset.ir); }
-      else if ('cierra' in b.dataset) { cierra(); if (hablaba && voces_) voz.play().catch(() => {}); if (acc.listo && PRUEBAS[E.paso]) ficha(E.paso); }
-      else if ('cero' in b.dataset) { if (b.dataset.cero !== 'si') { b.dataset.cero = 'si'; b.textContent = 'Tocad otra vez para borrar la partida'; return; } cierra(); E = nueva(); guarda(); portada(); }
+      else if ('prueba' in b.dataset) {                       // una frase suelta, con su retrato, para ajustar los labios a ojo
+        muestra?.pause(); const m = muestra = new Audio(url('a/no4.mp3')); m.play().catch(() => {});
+        const mueve = () => { if (m !== muestra || !c.isConnected) return; gesto(cara, 'no4', m.paused ? -1 : m.currentTime - E.labios / 1000); if (!m.ended) requestAnimationFrame(mueve); }; mueve();
+      }
+      else if ('cierra' in b.dataset) { cierra(); if (E.sin !== antes && acc.listo && PRUEBAS[E.paso]) { calla(); ficha(E.paso); } else if (hablaba && voces_) voz.play().catch(() => {}); }
+      else if ('cero' in b.dataset) { if (b.dataset.cero !== 'si') { b.dataset.cero = 'si'; b.textContent = 'Tocad otra vez para borrar la partida'; return; } cierra(); E = { ...nueva(), labios: E.labios }; guarda(); portada(); }
     });
     $('#sin').onchange = e => { E.sin = e.target.checked; guarda(); };
     $('#conmusica').onchange = e => { E.musica = e.target.checked; guarda(); if (suena) musica(true); };
+    $('#labios').oninput = e => { E.labios = +e.target.value; $('.ajuste output', c).textContent = (E.labios / 1000).toFixed(2).replace('.', ','); guarda(); };
   }
 
   /* ================= en la tableta: guardado para jugar sin wifi, con icono propio y sin que se apague la pantalla ================= */
