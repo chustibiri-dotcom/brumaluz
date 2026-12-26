@@ -34,6 +34,8 @@ h1, h2, p { margin: 0; }
 #escena #vid.ve { opacity: 1; }
 #escena #vid.peli { transition: opacity .3s, object-position .9s; }
 #escena #vid.seco { transition: none; }
+#vid[data-v=t3ok] { object-position: 25% 40%; }                 /* de pie, la copa queda en el centro */
+#escena #vid[data-v=archivo] { transition: opacity .9s; }
 #velo, #velo::before { transition: opacity .9s; }
 #velo { background: linear-gradient(to top, #0a1412f2 4%, #0a1412b8 30%, #0a141200 62%), linear-gradient(to bottom, #0a1412a6, #0a141200 18%); }
 #velo::before { content: ""; position: absolute; inset: 0; opacity: 0; }
@@ -168,6 +170,9 @@ h1, h2, p { margin: 0; }
 #puerta.abre .luz { transition: opacity 1.3s 1s ease-in; opacity: 1; }
 #puerta.fuego .luz { background: radial-gradient(circle var(--d) at 50.3% 48.9%, #0000 19.7%, #ff9a52b8 20%, #ff6f2e5c 24%, #0000 37%); transition: opacity .35s 1.65s; animation: tiembla-luz .9s 2.2s ease-in-out infinite alternate; }
 @keyframes tiembla-luz { to { opacity: .62; } }
+#puerta.abre { will-change: transform, opacity; }
+#puerta.cruza { animation: cruza .65s cubic-bezier(.55, 0, .9, .5) both; }
+@keyframes cruza { 45% { opacity: 1; } to { transform: scale(4.4); opacity: 0; } }
 #puerta.mal div { animation: tiembla .4s; }
 @keyframes tiembla { 20% { translate: -9px 0; } 45% { translate: 8px 0; } 70% { translate: -5px 0; } }
 
@@ -213,7 +218,7 @@ h1, h2, p { margin: 0; }
 .cielo .grupo { cursor: pointer; }
 .cielo .grupo line { stroke: var(--brasa); stroke-width: 2.4; opacity: 0; transition: opacity .8s; }
 .cielo .grupo.si line { opacity: 1; }
-.cielo .grupo.no circle { fill: #6b7d8a; }
+.cielo .grupo.no circle:not(:first-child) { fill: #6b7d8a; }
 .cielo .grupo:focus-visible { outline: 2px solid var(--hueso); outline-offset: 0; }
 .cielo .grupo circle { transition: fill .4s; }
 .sobre { position: absolute; inset: auto 0 0; padding: 60px 16px max(10px, env(safe-area-inset-bottom)); display: grid; justify-items: center; background: linear-gradient(#0a141200, #0a1412e6 45%); }
@@ -230,6 +235,20 @@ h1, h2, p { margin: 0; }
 [data-v=fin] #velo { background: linear-gradient(to top, #0a1412f2 6%, #0a1412b8 38%, #0a141200 70%); }
 [data-v=ley] #velo { opacity: 1; background: linear-gradient(to top, #0a1412f2 6%, #0a1412b0 24%, #0a141200 42%); }
 .sigue { position: absolute; left: 50%; translate: -50% 0; bottom: max(22px, 3vh); min-width: 220px; animation: asoma .4s both; }
+
+/* ---------- la escena de cada ley: la frase arriba, el trozo en medio y quien habla abajo ---------- */
+.cine { position: absolute; inset: 0; --o: min(117vw, 83vh); }
+#ui > .cine { pointer-events: none; }
+[data-v=cine] #velo { opacity: 1; background: linear-gradient(to top, #0a1412ee 2%, #0a1412a3 19%, #0a141200 37%), linear-gradient(to bottom, #0a1412c4, #0a141200 30%); }
+.lema { position: absolute; inset: max(64px, 7.6vh) 0 auto; padding: 0 max(24px, 8vw); text-align: center; text-wrap: balance; font: 600 clamp(38px, 7.4vmin, 78px)/.98 var(--titulo); color: #ffe9d2; text-shadow: 0 2px 12px #000, 0 0 4px #000, 0 0 46px #000; animation: enfoca 1.3s both; }
+.lema.sale { animation: vase .5s both; }
+.lema.abajo { inset: auto 0 calc(max(22px, 3vh) + 78px); }
+@keyframes enfoca { from { opacity: 0; filter: blur(14px); transform: translateY(12px); } }
+.cine .silaba { position: absolute; left: 50%; top: 44%; translate: -50% -50%; }
+.cine .silaba::before { content: ""; position: absolute; z-index: -1; inset: -75% -45%; background: radial-gradient(closest-side, #0a1412d9, #0a141200); }
+#trozos .nuevo { animation: nuevo 1.6s ease-out both; }
+@keyframes nuevo { from { scale: 1.7; filter: brightness(2.6); } }
+.cielo.sale { animation: vase .9s both; pointer-events: none; }
 
 /* ---------- final ---------- */
 .placas { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
@@ -261,6 +280,8 @@ h1, h2, p { margin: 0; }
 .fin.breve.sale { animation: vase .6s both; }
 @keyframes vase { to { opacity: 0; } }
 .destello { position: absolute; inset: 0; background: radial-gradient(circle, #fff6e6, #ffb066 45%, #ff6f2e); animation: vase 1.4s ease-out both; }
+.destello.pasa { background: radial-gradient(circle, #ffe3a8, #ffae4e 42%, #ef611f); animation: pasa 1s ease-out both; }
+@keyframes pasa { from { opacity: 0; } 45% { opacity: .97; } to { opacity: 0; } }
 #ui > .destello { pointer-events: none; }
 .fin .fila { flex-wrap: wrap; justify-content: center; gap: 10px 14px; }
 .fin h2 { font: 600 clamp(42px, 8vw, 84px)/.9 var(--titulo); text-shadow: 0 0 40px #ff6f2e, 0 3px 14px #000; }
@@ -353,6 +374,7 @@ h1, h2, p { margin: 0; }
   .mando.lado { grid-template-columns: auto auto; justify-content: center; align-items: center; gap: 26px; } .cruceta .tecla { width: 58px; }
   .frascos button { width: 96px; } .ruedas button { height: 40px; } .ruedas output { font-size: 46px; }
   #sub { min-height: 110px; padding-bottom: 62px; } .sigue { bottom: 8px; }
+  .lema { inset: 57px 0 auto; font-size: 34px; } .lema.abajo { inset: auto 0 62px; }
   .cara { width: 74px; } .pocima { display: none; } .presenta { padding: 6px 10px 112px; } .presenta div { width: calc(100vh - 118px); }
   .oye { gap: 10px; } .oye .meda { width: 96px; margin-bottom: 26px; } .ritual .dice { padding-bottom: 8px; } .ritual .txt { font-size: 19px; } .ritual .cara { width: 60px; }
   .fin { padding: 10px 18px; gap: 8px; } .fin h2 { font-size: 52px; } .fin .meda { width: 58px; } .fin li { font-size: 24px; } .fin .acertijo { font-size: 20px; }

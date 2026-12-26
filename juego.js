@@ -19,24 +19,26 @@
     { id: 'salamandra', art: 'la', n: 'Salamandra', que: 'Maneja el fuego y las pócimas', x: 30.5, y: 69, tecla: 'F' },
     { id: 'zorro', art: 'el', n: 'Zorro', que: 'Descifra palabras y números', x: 69.6, y: 69, tecla: 'L' }
   ];
+  // «cine» es la escena de después de cada cerradura, en segundos de su voz: cuándo se cruza la puerta, cuándo sale la ley, cuándo el trozo
+  // y cuándo, y a dónde, se pasa al sitio siguiente.
   const PRUEBAS = {
-    t1: { titulo: 'Las runas partidas', lider: 0, foto: 'salon', video: 'salon', amb: 'viento', cara: 'tiberio', ok: 't1ok', ley: 'La luz rebota.', fases: [
+    t1: { titulo: 'Las runas partidas', lider: 0, foto: 'salon', video: 'salon', amb: 'viento', cara: 'tiberio', ok: 't1ok', ley: 'La luz rebota.', cine: { entra: 2.5, ley: 5.6, trozo: 7.6, luego: [12.9, 'alquimista', 'alquimista'] }, fases: [
       { voz: 't1', pistas: ['t1h1', 't1h2', 't1h3'], candado: 'runas', boton: 'Ya sabemos la palabra', pide: 'Tocad las runas enteras, en orden.',
         texto: 'Encontrad las cuatro runas. A todas les falta la mitad, y la guarda quien siempre os imita.' }] },
-    t2: { titulo: 'Un amanecer en un vaso', lider: 2, foto: 'alquimista', video: 'alquimista', peli: true, amb: 'caldera', cara: 'alquimista', ok: 't2ok', ley: 'La luz cambia de color cuando cambia lo que toca.', fases: [
+    t2: { titulo: 'Un amanecer en un vaso', lider: 2, foto: 'alquimista', video: 'alquimista', peli: true, amb: 'caldera', cara: 'alquimista', ok: 't2ok', ley: 'La luz cambia de color cuando cambia lo que toca.', cine: { entra: 4.45, ley: 6.2, trozo: 9.4, luego: [17.2, 'patio'] }, fases: [
       { voz: 't2', pistas: ['t2h1', 't2h2', 't2h3'], candado: 'frascos', boton: 'Ya hemos visto los colores', pide: '¿De qué color se puso el vaso cada vez? Tocad los frascos.',
         texto: 'Agua, polvo de sol, polvo de luna y lágrimas ácidas. Fijaos en el color después de cada paso.' }] },
-    t3: { titulo: 'Las bestias de la Bruma', lider: 1, foto: 'patio', amb: 'nieve', cara: 'tiberio', ok: 't3ok', ley: 'La luz se dobla cuando cruza el agua.', fases: [
+    t3: { titulo: 'Las bestias de la Bruma', lider: 1, foto: 'patio', amb: 'nieve', cara: 'tiberio', ok: 't3ok', ley: 'La luz se dobla cuando cruza el agua.', cine: { entra: .7, ley: 2.5, trozo: 8.1, luego: [10.4, 'archivo', 'archivo'] }, fases: [
       { voz: 't3a', pistas: ['t3h1'], boton: 'Ya tenemos las cuatro',
         texto: 'Buscad las cuatro huellas por toda la casa y traedlas aquí.' },
       { voz: 't3b', pistas: ['t3h2'], candado: 'huellas', boton: 'Ya están en orden', pide: 'Tocad las huellas en el orden en que han sonado.', sonidos: true,
         texto: 'Escuchad a las bestias y poned las huellas en el mismo orden.' },
       { voz: 't3c', pistas: ['t3h3', 't3h4'], candado: 'flechas', boton: 'Ya hemos visto las flechas', pide: '¿Hacia dónde apuntan de verdad? Seguid el orden de las bestias.',
         texto: 'Dad la vuelta a las huellas y mirad cada flecha a través de un vaso con agua. La raya gruesa es el suelo.' }] },
-    t4: { titulo: 'El número partido', lider: 3, foto: 'archivo', video: 'archivo', amb: 'reloj', cara: 'tiberio', ok: 't4ok', ley: 'La luz atraviesa lo que parecía cerrado.', fases: [
+    t4: { titulo: 'El número partido', lider: 3, foto: 'archivo', video: 'archivo', amb: 'reloj', cara: 'tiberio', ok: 't4ok', ley: 'La luz atraviesa lo que parecía cerrado.', cine: { entra: .05, ley: 1, trozo: 5.2, luego: [7.6, 'observatorio', 'observatorio'] }, fases: [
       { voz: 't4', pistas: ['t4h1', 't4h2', 't4h3'], candado: 'ruedas', boton: 'Ya sabemos el número', pide: 'Girad las ruedas hasta formar el número.',
         texto: 'Buscad las dos mitades donde guardáis los sueños. Juntas, y con una luz detrás, lo dicen todo.' }] },
-    t5: { titulo: 'El ojo del observatorio', lider: -1, foto: 'observatorio', video: 'observatorio', amb: 'engranajes', cara: 'tiberio', ok: 't5ok', ley: 'La luz llega, por muy lejos que esté.', fases: [
+    t5: { titulo: 'El ojo del observatorio', lider: -1, foto: 'observatorio', video: 'observatorio', amb: 'engranajes', cara: 'tiberio', ok: 't5ok', ley: 'La luz llega, por muy lejos que esté.', cine: { entra: 0, ley: 2.1, trozo: 5, luego: [7.4, 'torre_muerta'] }, fases: [
       { voz: 't5', pistas: ['t5h1', 't5h2', 't5h3'], candado: 'cielo', boton: 'Ya hemos visto las estrellas', pide: 'Tocad en el cielo la constelación del telescopio.',
         texto: 'Mirad por el telescopio hacia una lámpara, nunca hacia el sol. Fijaos bien en el dibujo de las estrellas.' }] }
   };
@@ -85,14 +87,14 @@
   const COMUN = [...SONIDOS.map(s => `a/${s}.mp3`), 'a/musica.mp3', 'a/aun.mp3', 'i/boca_tiberio.webp', 'i/sellos.webp'];
   const PORTAL = ['i/cerradura.webp', 'v/abre.mp4', 'v/horno.mp4', ...voces('no')];
   const HACE_FALTA = {
-    intro: ['i/torre_muerta.webp', 'i/torre.webp', 'a/intro1.mp3', 'v/apagon.mp4', 'i/tiberio.webp', 'a/intro2.mp3', 'v/intro2.mp4', 'a/amb_viento.mp3', 'a/dones.mp3'],
+    intro: ['i/torre_muerta.webp', 'i/torre.webp', 'a/intro1.mp3', 'v/intro1.mp4', 'i/tiberio.webp', 'a/intro2.mp3', 'v/intro2.mp4', 'a/amb_viento.mp3', 'a/dones.mp3'],
     dones: ['i/tiberio.webp', 'a/dones.mp3', 'v/tiberio.mp4', 'a/amb_viento.mp3'],
-    t1: ['i/salon.webp', 'v/salon.mp4', 'i/bandeja.webp', ...voces('t1'), 'a/amb_viento.mp3', ...PORTAL],
-    t2: ['i/alquimista.webp', 'v/t2.mp4', 'v/alquimista.mp4', 'i/pasos.webp', 'i/boca_alquimista.webp', ...voces('t2'), 'v/t2h1.mp4', 'v/t2h2.mp4', 'v/t2h3.mp4', 'a/amb_caldera.mp3', ...PORTAL],
-    t3: ['i/patio.webp', 'v/bestias.mp4', ...voces('t3'), 'a/bestias.mp3', 'a/amb_nieve.mp3', ...PORTAL],
-    t4: ['i/archivo.webp', 'v/archivo.mp4', ...voces('t4'), 'a/amb_reloj.mp3', ...PORTAL],
-    t5: ['i/observatorio.webp', 'v/observatorio.mp4', 'i/cielo.webp', ...voces('t5'), 'a/amb_engranajes.mp3', ...PORTAL],
-    orden: ['i/torre_muerta.webp', 'a/f0.mp3', 'a/f0h.mp3', 'a/amb_viento.mp3', ...voces('no')],
+    t1: ['i/salon.webp', 'v/salon.mp4', 'i/bandeja.webp', ...voces('t1'), 'a/amb_viento.mp3', ...PORTAL, 'v/t1ok.mp4', 'i/alquimista.webp', 'v/alquimista.mp4'],
+    t2: ['i/alquimista.webp', 'v/t2.mp4', 'v/alquimista.mp4', 'i/pasos.webp', 'i/boca_alquimista.webp', ...voces('t2'), 'v/t2h1.mp4', 'v/t2h2.mp4', 'v/t2h3.mp4', 'a/amb_caldera.mp3', ...PORTAL, 'v/t2ok.mp4', 'i/patio.webp'],
+    t3: ['i/patio.webp', 'v/bestias.mp4', ...voces('t3'), 'a/bestias.mp3', 'a/amb_nieve.mp3', ...PORTAL, 'v/t3ok.mp4', 'i/archivo.webp', 'v/archivo.mp4'],
+    t4: ['i/archivo.webp', 'v/archivo.mp4', ...voces('t4'), 'a/amb_reloj.mp3', ...PORTAL, 'v/t4ok.mp4', 'i/observatorio.webp', 'v/observatorio.mp4'],
+    t5: ['i/observatorio.webp', 'v/observatorio.mp4', 'i/cielo.webp', ...voces('t5'), 'a/amb_engranajes.mp3', ...PORTAL, 'v/t5ok.mp4', 'i/torre_muerta.webp'],
+    orden: ['i/torre_muerta.webp', 'v/f0.mp4', 'a/f0.mp3', 'a/f0h.mp3', 'a/amb_viento.mp3', ...voces('no')],
     sellos: ['a/f1.mp3', 'a/s1.mp3', 'a/s2.mp3', 'a/s3.mp3', 'a/final.mp3', 'v/final.mp4', 'i/torre.webp', 'v/faroles.mp4'],
     fin: ['i/torre_muerta.webp', 'a/final.mp3', 'v/final.mp4', 'i/torre.webp', 'v/faroles.mp4']
   };
@@ -164,7 +166,7 @@
   // Dice un audio y va pintando sus subtítulos. Devuelve true si llega al final o se salta, y false si lo corta otra cosa.
   // «cara» es un retrato que mueve los labios, y «peli», el número de escena de un plano hablado: los dos van detrás de la voz.
   // Si el navegador no deja sonar, todo sigue su curso con un reloj propio y la partida no se para.
-  function habla(clip, pinta, avisos = [], { cara = null, peli = 0 } = {}) {
+  function habla(clip, pinta, avisos = [], { cara = null, peli = 0, desde = 0 } = {}) {
     calla();
     return new Promise(fin => {
       const lineas = SUB[clip] || [], dur = DUR[clip] || 4, cola = [...avisos];
@@ -176,9 +178,10 @@
       } };
       asienta(.25);
       const hora = () => mudo ? (performance.now() - t0) / 1000 : voz.currentTime;
-      const enmudece = () => { if (voces_ === h && !mudo) { mudo = true; t0 = performance.now() - Math.max(0, antes) * 1000; } };
+      const enmudece = () => { if (voces_ === h && !mudo) { mudo = true; t0 = performance.now() - Math.max(desde, antes) * 1000; } };
       voz.onended = () => h.fin(true); voz.onerror = enmudece;
       voz.src = url(`a/${clip}.mp3`);
+      if (desde) { voz.currentTime = desde; voz.addEventListener('loadedmetadata', () => { if (voces_ === h && voz.currentTime < desde - 1) voz.currentTime = desde; }, { once: true }); }
       voz.play()?.catch(e => { if (e.name !== 'AbortError') enmudece(); });
       h.r = setInterval(() => {
         if (enPanel) { t0 += 80; return; }
@@ -221,33 +224,34 @@
   /* ================= escena ================= */
   const RESPIRA = ['torre_muerta', 'torre', 'patio'];
   let nFondo = 0, fotoAhora = '';
-  function cambiaFoto(f, corte) {
+  function cambiaFoto(f) {
     if (f === fotoAhora) return; fotoAhora = f;
-    const n = new Image(); n.alt = ''; n.className = `${corte ? '' : 'entra'} ${RESPIRA.includes(f) ? 'respira' : ''}`; n.src = `i/${f}.webp`; vid.before(n);
+    const n = new Image(); n.alt = ''; n.className = `entra ${RESPIRA.includes(f) ? 'respira' : ''}`; n.src = `i/${f}.webp`; vid.before(n);
     setTimeout(() => { while (n.previousElementSibling) n.previousElementSibling.remove(); }, 1100);
   }
+  let seFue = -1e4;                                           // el vídeo anterior tarda en desvanecerse: hasta entonces no se puede cambiar por otro
+  const retira = () => { if (vid.classList.contains('ve')) seFue = performance.now(); vid.classList.remove('ve', 'seco', 'peli'); };
+  const quedaVelo = () => Math.max(0, seFue + 900 - performance.now());
   async function fondo(f, video = '', bucle = true) {
     const id = ++nFondo;
     if (QUIETO && bucle) video = '';   // «reducir movimiento»: las salas, quietas
     if (bucle && video && vid.dataset.v === video && vid.classList.contains('ve')) return;
-    const habia = vid.classList.contains('ve');
-    if (!video || bucle) { cambiaFoto(f); vid.classList.remove('ve', 'seco', 'peli'); }
+    cambiaFoto(f); retira();
     if (!video) { vid.dataset.v = ''; setTimeout(() => { if (id === nFondo) vid.pause(); }, 900); return; }
-    if (bucle && habia) { await espera(900); if (id !== nFondo) return; }
+    const q = quedaVelo(); if (q) { await espera(q); if (id !== nFondo) return; }
     vid.loop = bucle; vid.playbackRate = 1; vid.dataset.v = video; vid.src = url(`v/${video}.mp4`);
-    try { await vid.play(); if (id !== nFondo) return; vid.classList.toggle('seco', !bucle); vid.classList.add('ve'); if (!bucle) await espera(250); } catch {}
-    if (id === nFondo && !bucle) cambiaFoto(f, vid.classList.contains('ve'));
+    try { await vid.play(); if (id === nFondo) vid.classList.add('ve'); } catch {}
   }
-  // Prepara un plano hablado: la foto debajo y el vídeo listo en su primer fotograma, para que arranque a la vez que la voz.
-  // Devuelve su número de escena, o 0 si no puede ser.
-  async function pelicula(f, clip, corte = false) {
-    const id = ++nFondo, habia = vid.classList.contains('ve');
-    cambiaFoto(f); vid.classList.toggle('seco', corte); vid.classList.remove('ve', 'peli');
-    if (habia && !corte) { await espera(900); if (id !== nFondo) return 0; }
+  // Prepara una película que va atada a una voz: la foto debajo y el vídeo listo en su primer fotograma, para que arranque a la vez que ella.
+  // Con «corte» no espera a que se desvanezca lo que hubiera. Devuelve su número de escena, o 0 si no puede ser.
+  async function pelicula(f, clip, corte = false, desde = 0) {
+    const id = ++nFondo;
+    cambiaFoto(f); retira(); vid.classList.toggle('seco', corte);
+    const q = corte ? 0 : quedaVelo(); if (q) { await espera(q); if (id !== nFondo) return 0; }
     vid.loop = false; vid.playbackRate = 1; vid.dataset.v = clip; vid.src = url(`v/${clip}.mp4`);
     const listo = vid.play().then(async () => {
       if (id !== nFondo) return false;
-      vid.pause(); const ya = new Promise(si => vid.addEventListener('seeked', si, { once: true })); vid.currentTime = 0;
+      vid.pause(); const ya = new Promise(si => vid.addEventListener('seeked', si, { once: true })); vid.currentTime = desde;
       await Promise.race([ya, espera(600)]); return true;
     }, () => false);
     if (!await Promise.race([listo, espera(4000)]) || id !== nFondo) return 0;
@@ -262,7 +266,7 @@
     PUERTA.classList.add('fuego');
     V1.ontimeupdate = () => { if (V1.currentTime > 4.2) { V1.ontimeupdate = null; if (sigue()) V2.play().then(() => PUERTA.classList.add('gira'), () => {}); } };
   }
-  function apagaPortal() { V1.ontimeupdate = null; PUERTA.classList.remove('abre', 'mal', 'fuego', 'gira');
+  function apagaPortal() { V1.ontimeupdate = null; PUERTA.classList.remove('abre', 'mal', 'fuego', 'gira', 'cruza');
     for (const [v, r] of [[V1, 'v/abre.mp4'], [V2, 'v/horno.mp4']]) {   // quedan cargados y en el primer fotograma para la próxima
       v.pause(); const u = url(r);
       if (v.getAttribute('src') !== u) v.src = u; else if (v.currentTime) v.currentTime = 0;
@@ -276,8 +280,13 @@
     if (vid.paused && !vid.ended && vid.classList.contains('ve')) vid.play().catch(() => {});
     tPuerta = setTimeout(() => { if (V1.getAttribute('src')) apagaPortal(); }, 700);
   }
-  function barra(si) {
-    const g = ganados(); $('#trozos').hidden = !si;
+  // Se entra por el fuego: la cerradura crece hasta tragarse la pantalla y, detrás del fogonazo, ya está la escena.
+  function cruza() {
+    if (!PUERTA.classList.contains('ve')) return;
+    PUERTA.classList.add('cruza'); UI.insertAdjacentHTML('beforeend', '<div class="destello pasa"></div>'); puerta(false);
+  }
+  function barra(si, g = ganados()) {
+    $('#trozos').hidden = !si;
     $('#trozos').innerHTML = TROZO.map((s, i) => i < g ? `<b class="si" role="img" aria-label="${s}">${PIEZAS.rotulo(s)}</b>` : '<b></b>').join('');
     FAROL.style.setProperty('--luz', g / 5);
   }
@@ -295,12 +304,13 @@
     SUBT.innerHTML = '<p></p>'; if (cara) SUBT.prepend(cara); SUBT.hidden = false;
     const p = $('p', SUBT); return t => { p.textContent = t; };
   }
-  // Una voz a pantalla completa. Con «escena», quien habla sale en vídeo; si no puede ser, o si no la hay, sale su retrato.
-  async function narra(clip, cara, { avisos = [], escena = '', antes = '' } = {}) {
+  // Una voz a pantalla completa. Con «escena» lleva su película: quien habla sale en ella y el retrato sobra, salvo que se pida «junto».
+  // Los avisos pueden depender de si la película ha podido ser o no.
+  async function narra(clip, cara, { avisos = [], escena = '', antes = '', junto = false } = {}) {
     const yo = turno; let ya = false; ui(antes + SALTAR, { salta: () => { ya = true; salta(); } });      // también si saltan mientras se prepara el vídeo
     const peli = escena ? await pelicula(escena, clip) : 0; if (yo !== turno) return false;
-    const c = cara && !peli ? retrato(cara) : null;
-    if (!ya) await habla(clip, subt(c), avisos, { cara: c, peli });
+    const c = cara && (!peli || junto) ? retrato(cara) : null;
+    if (!ya) await habla(clip, subt(c), typeof avisos === 'function' ? avisos(peli) : avisos, { cara: c, peli });
     if (yo !== turno) return false;
     SUBT.hidden = true; return true;
   }
@@ -345,12 +355,13 @@
     pintaGuardado();
   }
 
-  async function intro() {
+  async function intro() {                                    // el vuelo hasta la torre, los faroleros en lo suyo, y la Bruma
     const yo = ++turno;
-    puerta(false); barra(false); fondo('torre'); bruma(.12, 1); ascuas(26);
-    const apaga = () => { fondo('torre_muerta', 'apagon', false); bruma(1.15, 8); ascuas(0); };
-    const titulo = () => UI.insertAdjacentHTML('afterbegin', '<h1 class="titulo">La última noche de Brumaluz</h1>');
-    if (!await narra('intro1', '', { avisos: [[10.9, apaga], [15.3, titulo]] })) return;
+    puerta(false); barra(false); bruma(.05, 1); ascuas(0);
+    const titulo = [15.3, () => UI.insertAdjacentHTML('afterbegin', '<h1 class="titulo">La última noche de Brumaluz</h1>')];
+    const avisos = peli => peli ? [[5.1, () => ascuas(26)], [10.4, () => { bruma(.45, 3); ascuas(0); }], [14.6, () => bruma(1.15, 4)], titulo]
+      : [[0, () => { fondo('torre'); bruma(.12, 1); ascuas(26); }], [10.9, () => { fondo('torre_muerta'); bruma(1.15, 8); ascuas(0); }], titulo];
+    if (!await narra('intro1', '', { escena: QUIETO ? '' : 'torre_muerta', avisos })) return;
     bruma(.7, 3); ascuas(14); musica(true);
     if (await narra('intro2', 'tiberio', { escena: 'tiberio' }) && yo === turno) ve('dones');
   }
@@ -549,7 +560,7 @@
       const o = CIELO[g.dataset.i]; tapado = true; fx('toque');
       if (o.n === 'Casiopea') {
         hecho = true; calla(); g.classList.add('si'); $$('.grupo', s).forEach(x => x !== g && x.classList.add('no')); fx('chispa'); quita(p, 'Casiopea');
-        await espera(2300); removeEventListener('resize', pinta); if (yo === turno) { puerta(true); abierta(k); } return;
+        removeEventListener('resize', pinta); abierta(k); return;
       }
       fx('golpe'); try { navigator.vibrate?.(90); } catch {}
       document.body.classList.add('tapado'); bruma(2.1, .6);
@@ -561,24 +572,66 @@
     s.addEventListener('keydown', e => { const g = e.target.closest('.grupo'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toca(g); } });
   }
 
-  /* ---------- se abre: la ley y un trozo de la palabra ---------- */
+  /* ---------- se abre: la ley, en su escena, y un trozo de la palabra ---------- */
   async function abierta(k) {
-    const yo = ++turno, p = PRUEBAS[k], n = ganados();
-    calla(); ui(''); fx('cerrojo'); bruma(.05, 1); PUERTA.classList.add('abre'); portal();
-    E.paso = PASOS[PASOS.indexOf(k) + 1]; E.fase = 0; guarda();   // ya está ganado, aunque se recargue la página
-    await espera(2300); if (yo !== turno) return;
-    fx('acierto'); estalla(innerWidth / 2, innerHeight * .4, 90); barra(true);
-    ui(`<section class="ley"><b class="silaba" role="img" aria-label="${TROZO[n]}">${PIEZAS.rotulo(TROZO[n])}</b><p>${p.ley}</p></section>${SALTAR}`, { salta });
-    await espera(500); if (yo !== turno) return;
-    const cara = retrato(p.cara); await habla(p.ok, subt(cara), [], { cara }); if (yo !== turno) return;
+    const yo = ++turno, p = PRUEBAS[k], n = ganados(), noche = $('.cielo', UI);
+    calla(); clearTimeout(tPuerta); E.paso = PASOS[PASOS.indexOf(k) + 1]; E.fase = 0; guarda();   // ya está ganado, aunque se recargue la página
+    const gira = () => { ui(''); fx('cerrojo'); bruma(.05, 1); PUERTA.classList.add('abre'); portal(); return espera(2300); };
+    const lista = QUIETO ? 0 : pelicula(p.cine.luego[1], p.ok, true);      // la escena se prepara detrás, sin que se vea
+    await (noche ? espera(2300) : gira()); if (yo !== turno) return;
+    const peli = await lista; if (yo !== turno) return;
+    if (!peli && noche) { puerta(true); await gira(); if (yo !== turno) return; }
+    fx('acierto'); estalla(innerWidth / 2, innerHeight * .4, 90);
+    const cara = retrato(p.cara);
+    if (peli) await escena(p, n, cara, peli, noche);
+    else {                                                    // sin película: la ley y el trozo, sobre la puerta abierta
+      barra(true);
+      ui(`<section class="ley"><b class="silaba" role="img" aria-label="${TROZO[n]}">${PIEZAS.rotulo(TROZO[n])}</b><p>${p.ley}</p></section>${SALTAR}`, { salta });
+      await espera(500); if (yo !== turno) return;
+      await habla(p.ok, subt(cara), [], { cara });
+    }
+    if (yo !== turno) return;
     $('.narra', UI)?.remove(); SUBT.hidden = true;
     UI.insertAdjacentHTML('beforeend', '<button class="brasa sigue" data-a="sigue">Seguir</button>'); acc = { sigue: () => ve(E.paso) };
+  }
+  // Se cruza la puerta y al otro lado pasa lo que dice la ley. El trozo sale en grande, vuela a su hueco de arriba y la película se funde
+  // con el sitio siguiente. Al saltar, acaba igual: el trozo en su hueco, el sitio siguiente detrás y la ley encima de «Seguir».
+  async function escena(p, n, cara, peli, noche) {
+    const yo = turno, c = p.cine, [t, foto, video] = c.luego; let puesto = false;
+    ui(`<section class="cine"></section>${SALTAR}`, { salta });
+    if (noche) { noche.classList.add('sale'); UI.append(noche); bruma(.05, 1); setTimeout(() => noche.remove(), 900); }
+    await espera(noche ? 0 : 500); if (yo !== turno) return;
+    const C = $('.cine', UI);
+    const ley = donde => { $('.lema', C)?.remove(); C.insertAdjacentHTML('beforeend', `<p class="lema ${donde}">${p.ley}</p>`); };
+    const trozo = () => {
+      $('.lema', C)?.classList.add('sale');
+      C.insertAdjacentHTML('beforeend', `<b class="silaba" role="img" aria-label="${TROZO[n]}">${PIEZAS.rotulo(TROZO[n])}</b>`);
+      fx('chispa', .8); estalla(innerWidth / 2, innerHeight * .44, 70);
+    };
+    const posa = () => { if (puesto || yo !== turno) return; puesto = true; $('.silaba', C)?.remove(); barra(true); $$('#trozos b')[n].classList.add('nuevo'); };
+    const vuela = () => {
+      const s = $('.silaba', C), a = s?.getBoundingClientRect(), z = $$('#trozos b')[n].getBoundingClientRect(); if (!s?.animate) return posa();
+      const x = z.left + z.width / 2, y = z.top + z.height / 2;
+      s.animate([{ transform: 'none' }, { transform: `translate(${x - a.left - a.width / 2}px, ${y - a.top - a.height / 2}px) scale(${z.height / 2 / a.height})` }],
+        { duration: 700, easing: 'cubic-bezier(.6, 0, .25, 1)', fill: 'forwards' }).onfinish = () => { if (!puesto && yo === turno) estalla(x, y, 26); posa(); };
+    };
+    const sigue = () => { fondo(foto, video); bruma(PRUEBAS[E.paso] ? niebla() : .9, 2.5); };
+    await habla(p.ok, subt(cara), [[c.entra, cruza], [c.ley, () => ley('arriba')], [c.trozo, trozo], [c.trozo + 1.6, vuela], [t, sigue]], { cara, peli });
+    if (yo !== turno) return;
+    if (PUERTA.classList.contains('ve')) { vid.classList.remove('ve'); void vid.offsetWidth; cruza(); }      // han saltado antes de entrar: la escena ya no se ve
+    ley('abajo'); posa(); if (peli === nFondo) sigue();
   }
 
   /* ---------- la palabra ---------- */
   async function orden(directo) {
-    const yo = ++turno; puerta(false); barra(true); fondo('torre_muerta'); bruma(.95); ascuas(20); musica(true);
-    if (!directo && !await narra('f0', 'tiberio')) return;
+    const yo = ++turno; puerta(false); barra(true); ascuas(20); musica(true);
+    const quieta = () => { fondo('torre_muerta'); bruma(.95); };
+    if (directo) quieta();
+    else {                                                    // una mano de bruma sale del valle y los revuelve
+      bruma(.3, 1.5);
+      if (!await narra('f0', 'tiberio', { escena: QUIETO ? '' : 'torre_muerta', junto: true, avisos: peli => peli ? [[4.2, () => bruma(.95, 2.5)], [5.6, quieta]] : [[0, quieta]] })) return;
+      quieta();
+    }
     const v = [], pide = 'Poned los cinco trozos en su sitio.'; let pausa = false;
     P = { id: 'orden', usadas: 0, desde: Date.now() - CARGA / 2 };
     ui(`<section class="candado">${mensaje(pide)}<div class="mando m-palabra"><div class="huecos">${'<button data-h aria-label="Hueco"></button>'.repeat(5)}</div><div class="placas">${TROZO.map((s, i) => `<button data-p="${i}" aria-label="${s}">${PIEZAS.rotulo(s)}</button>`).join('')}</div></div>
@@ -671,12 +724,15 @@
         { leyes: secretos, inicio: () => { calla(); E = otraVez(); guarda(); portada(); } });
     };
     if (directo) { cierre(); return; }
-    const peli = await pelicula('torre_muerta', 'final'); if (yo !== turno) return;
+    // Antes de que se encienda la torre, los cuatro animales salen de los sellos y suben a prender la Llama. Sin película, o con «reducir movimiento», se empieza ya encendida.
+    const PRENDE = 12.75, peli = await pelicula('torre_muerta', 'final', false, QUIETO ? PRENDE : 0); if (yo !== turno) return;
     if (!peli) fondo('torre');
-    estalla(innerWidth / 2, innerHeight * .45, 160);
-    ui(SALTAR + '<div class="destello"></div>', { salta: cierre }); const s = subt(null);       // al saltar, la música y el acertijo siguen sonando
+    const chispas = () => estalla(innerWidth / 2, innerHeight * .45, 160); chispas();
+    ui(SALTAR + '<div class="destello"></div>', { salta: () => { if (voz.currentTime < PRENDE) voz.currentTime = PRENDE; cierre(); } });       // al saltar, la música y el acertijo siguen sonando
+    const s = subt(null);
     const lema = () => { if (cerrado) return; UI.insertAdjacentHTML('afterbegin', `<section class="fin breve"><h2>Faroleros de Brumaluz</h2>${heroes}</section>`); estalla(innerWidth / 2, innerHeight * .5, 120); };
-    habla('final', s, [[25.3, lema], [30.6, () => { const b = $('.breve'); b?.classList.add('sale'); setTimeout(() => b?.remove(), 650); }], [48.3, cierre]], { peli }).then(cierre);
+    habla('final', s, [[PRENDE, chispas], [37.28, lema], [42.58, () => { const b = $('.breve'); b?.classList.add('sale'); setTimeout(() => b?.remove(), 650); }], [60.28, cierre]],
+      { peli, desde: peli && !QUIETO ? 0 : PRENDE }).then(cierre);
   }
   // Para después de merendar: qué había de verdad detrás de cada ley.
   function secretos() {

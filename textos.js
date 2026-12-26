@@ -226,19 +226,19 @@ const SUB = {
     [15.2, ""]
   ],
   final: [
-    [5.0, "¡Arde! ¡La Llama arde!"],
-    [7.1, "Mirad las ventanas, están volviendo todos."],
-    [10.91, "Lo habéis hecho vosotros. Yo solo hablaba."],
-    [14.0, "Y esta es la última ley, la más importante: la luz que se comparte no se gasta."],
-    [21.05, "Desde esta noche, sois faroleros de Brumaluz."],
-    [24.96, ""],
-    [31.25, "No está mal, aprendices."],
-    [33.7, "Y ahora... lavaos las manos."],
-    [36.3, "Ah, y queda una cosa."],
-    [38.58, "Vuestra recompensa os espera en la cueva donde siempre es invierno."],
-    [43.17, "Al abrir su puerta, se enciende una luz."],
-    [46.08, "¡Corred, faroleros!"],
-    [48.2, ""]
+    [16.98, "¡Arde! ¡La Llama arde!"],
+    [19.08, "Mirad las ventanas, están volviendo todos."],
+    [22.89, "Lo habéis hecho vosotros. Yo solo hablaba."],
+    [25.98, "Y esta es la última ley, la más importante: la luz que se comparte no se gasta."],
+    [33.03, "Desde esta noche, sois faroleros de Brumaluz."],
+    [36.94, ""],
+    [43.23, "No está mal, aprendices."],
+    [45.68, "Y ahora... lavaos las manos."],
+    [48.28, "Ah, y queda una cosa."],
+    [50.56, "Vuestra recompensa os espera en la cueva donde siempre es invierno."],
+    [55.15, "Al abrir su puerta, se enciende una luz."],
+    [58.06, "¡Corred, faroleros!"],
+    [60.18, ""]
   ],
   no1: [
     [0, "La cerradura ni se ha movido."]
@@ -269,7 +269,7 @@ const SUB = {
     [18, "Cuarta bestia"]
   ]
 };
-const DUR = {"acierto": 3.03, "aun": 7.37, "bestias": 24.03, "cerrojo": 4.05, "chispa": 2.04, "dones": 22.67, "f0": 10.87, "f0h": 3.71, "f1": 17.21, "final": 54.73, "golpe": 0.73, "intro1": 19.54, "intro2": 32.21, "musica": 80.04, "no1": 2.14, "no2": 3.13, "no3": 3.37, "no4": 3.76, "no5": 3.66, "no6": 4.28, "rumor": 3.03, "s1": 0.89, "s2": 2.59, "s3": 2.85, "t1": 23.82, "t1h1": 10.79, "t1h2": 12.07, "t1h3": 8.44, "t1ok": 17.32, "t1x": 4.55, "t2": 35.24, "t2h1": 7.13, "t2h2": 9.59, "t2h3": 6.82, "t2ok": 17.35, "t2x": 3.4, "t3a": 10.32, "t3b": 9.72, "t3c": 18.73, "t3h1": 8.93, "t3h2": 9.33, "t3h3": 9.98, "t3h4": 3.89, "t3ok": 10.79, "t3x": 4.23, "t4": 16.48, "t4h1": 3.71, "t4h2": 6.14, "t4h3": 3.66, "t4ok": 10.84, "t5": 17.53, "t5h1": 6.64, "t5h2": 7.18, "t5h3": 5.43, "t5ok": 11.08, "t5x": 6.61, "toque": 0.13};
+const DUR = {"acierto": 3.03, "aun": 7.37, "bestias": 24.03, "cerrojo": 4.05, "chispa": 2.04, "dones": 22.67, "f0": 10.87, "f0h": 3.71, "f1": 17.21, "final": 66.72, "golpe": 0.73, "intro1": 19.54, "intro2": 32.21, "musica": 80.04, "no1": 2.14, "no2": 3.13, "no3": 3.37, "no4": 3.76, "no5": 3.66, "no6": 4.28, "rumor": 3.03, "s1": 0.89, "s2": 2.59, "s3": 2.85, "t1": 23.82, "t1h1": 10.79, "t1h2": 12.07, "t1h3": 8.44, "t1ok": 17.32, "t1x": 4.55, "t2": 35.24, "t2h1": 7.13, "t2h2": 9.59, "t2h3": 6.82, "t2ok": 17.35, "t2x": 3.4, "t3a": 10.32, "t3b": 9.72, "t3c": 18.73, "t3h1": 8.93, "t3h2": 9.33, "t3h3": 9.98, "t3h4": 3.89, "t3ok": 10.79, "t3x": 4.23, "t4": 16.48, "t4h1": 3.71, "t4h2": 6.14, "t4h3": 3.66, "t4ok": 10.84, "t5": 17.53, "t5h1": 6.64, "t5h2": 7.18, "t5h3": 5.43, "t5ok": 11.08, "t5x": 6.61, "toque": 0.13};
 // La boca de los retratos, quince veces por segundo: 0 cerrada, 1 entreabierta, 2 e, 3 i, 4 a, 5 o, 6 u.
 const BOCA = {
   aun: "043332133344200000014433143214114061533233222133311611000000002211433000051144123345310033315133233516611200000",
@@ -331,7 +331,7 @@ const PESO = {
   "a/f0.mp3": 87188,
   "a/f0h.mp3": 29928,
   "a/f1.mp3": 137970,
-  "a/final.mp3": 657076,
+  "a/final.mp3": 800959,
   "a/golpe.mp3": 6104,
   "a/intro1.mp3": 156569,
   "a/intro2.mp3": 257924,
@@ -396,18 +396,24 @@ const PESO = {
   "i/torre_muerta.webp": 66780,
   "v/abre.mp4": 1622476,
   "v/alquimista.mp4": 1568182,
-  "v/apagon.mp4": 824033,
   "v/archivo.mp4": 1143766,
   "v/bestias.mp4": 1602174,
+  "v/f0.mp4": 855066,
   "v/faroles.mp4": 1767975,
-  "v/final.mp4": 8886153,
+  "v/final.mp4": 12409082,
   "v/horno.mp4": 1023390,
+  "v/intro1.mp4": 2945879,
   "v/intro2.mp4": 4896561,
   "v/observatorio.mp4": 1261416,
   "v/salon.mp4": 1553663,
+  "v/t1ok.mp4": 1845749,
   "v/t2.mp4": 4693095,
   "v/t2h1.mp4": 1033449,
   "v/t2h2.mp4": 1406674,
   "v/t2h3.mp4": 1054319,
+  "v/t2ok.mp4": 1933678,
+  "v/t3ok.mp4": 1252817,
+  "v/t4ok.mp4": 1780215,
+  "v/t5ok.mp4": 871937,
   "v/tiberio.mp4": 969864
 };
