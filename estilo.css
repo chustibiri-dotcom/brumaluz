@@ -106,6 +106,10 @@ h1, h2, p { margin: 0; }
 .pocima b { font-size: 16px; } .pocima small { font-size: 15px; color: var(--bruma); }
 .pocima [aria-pressed=true] i { filter: brightness(.45) saturate(.6); box-shadow: 0 0 0 2.5px var(--brasa); }
 .pocima [aria-pressed=true]::after { content: ""; position: absolute; top: 18px; width: 20px; height: 38px; border: solid var(--brasa); border-width: 0 7px 7px 0; rotate: 42deg; }
+/* la ayuda que enseña cómo se apoya el papel en el espejo */
+.como { display: block; width: 100%; max-height: 36vh; aspect-ratio: 3/2; object-fit: cover; clip-path: var(--muesca); animation: aparece .9s both; }
+@media (max-width: 599px) and (max-height: 780px) { .como ~ :is(h2, .dirige) { display: none; } }
+@media (max-width: 599px) and (max-height: 620px) { .como { max-height: 25vh; } .como ~ .dice .cara { display: none; } }
 @media (max-width: 420px) { .fila .fina { padding-inline: 6px; } .dones { gap: 10px; padding-top: 60px; } .dones ul { gap: 8px 12px; } }
 .pista { display: inline-flex; align-items: center; justify-content: center; gap: 9px; }
 .pista i { width: 24px; height: 24px; border-radius: 50%; background: conic-gradient(var(--brasa) var(--c, 0%), #ffffff2e 0); -webkit-mask: radial-gradient(circle, #0000 48%, #000 52%); mask: radial-gradient(circle, #0000 48%, #000 52%); }
@@ -182,8 +186,8 @@ h1, h2, p { margin: 0; }
 .tecla { width: clamp(58px, 16.5vw, 76px); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; font: 600 34px/1 var(--titulo); color: var(--hueso); background: radial-gradient(circle at 36% 26%, #56706a, #263a34 58%, #182621); box-shadow: 0 0 0 2px #0b1311, 0 0 0 3.5px #5f9384a8, 0 8px 16px #000a; }
 .tecla:hover { color: #fff; box-shadow: 0 0 0 2px #0b1311, 0 0 0 3.5px var(--brasa), 0 0 22px #ff6f2e66; }
 .tecla svg { width: 58%; }
-.m-letras .tecla svg { width: auto; height: 50%; }
-.m-letras .huecos svg { width: auto; height: 62%; }
+.m-runas .tecla svg { width: auto; height: 62%; }
+.m-runas .huecos svg { width: auto; height: 74%; }
 .tecla:disabled { opacity: .28; }
 .fallo .huecos > * { color: #8fa39a; text-shadow: none; }
 .cruceta { display: grid; grid-template: repeat(3, auto) / repeat(3, auto); gap: 6px; }
@@ -277,6 +281,11 @@ h1, h2, p { margin: 0; }
 .cartas small { display: block; text-align: center; font-weight: 700; font-size: 16px; }
 @keyframes gira { from { transform: scaleX(0); } }
 .agua .hoja { background: linear-gradient(100deg, #a9c6c8, #d5e4df 40%, #9dbdc2); }
+.espejo { width: min(620px, 100%, (100vh - 160px) * 1.12); aspect-ratio: 1.12; display: grid; grid-template-rows: 1fr 1fr; overflow: hidden; background: #22342e; box-shadow: 0 0 0 3px var(--cobre); touch-action: none; }
+.espejo > div { position: relative; }
+.espejo > div:first-child { overflow: hidden; transform: scaleY(-1); background: radial-gradient(90% 120% at 60% 40%, #c7d8da, #7f989b 60%, #536b6c); box-shadow: 0 0 0 2px var(--cobre); }
+.espejo > div:first-child .hoja { opacity: .8; box-shadow: none; }
+.espejo .hoja { position: absolute; width: 21.5%; padding: 0; cursor: grab; touch-action: none; }
 .mitades { position: relative; width: min(620px, 94vw); height: min(430px, 60vh); touch-action: none; }
 .mitades .hoja { position: absolute; width: 74%; left: 2%; top: 4%; cursor: grab; opacity: .86; mix-blend-mode: normal; }
 .mitades .hoja + .hoja { left: 24%; top: 50%; background: #e6e0cda8; }
@@ -319,8 +328,11 @@ h1, h2, p { margin: 0; }
   [data-v=ficha] #velo::before, [data-v=portada] #velo::before { opacity: 1; }
   .portada { justify-items: start; text-align: left; padding-left: 48px; }
   .portada .fila { justify-content: flex-start; margin-left: -20px; }
-  .ficha::before { inset: -110px -130px -60px -60px; background: radial-gradient(farthest-side at 38% 55%, #0a1412ed 45%, #0a1412a3 72%, #0a141200); }
+  .como { position: absolute; left: calc(100% + 44px); top: 50%; translate: 0 -50%; width: calc(100vw - min(520px, 44vw) - 124px); max-height: none; }
   [data-paso=t2][data-v=ficha] #escena :is(img, video) { object-position: 0 40%; }                 /* la maestra se aparta para que se lea la receta */
+}
+@media (min-width: 820px) and (orientation: landscape), (max-height: 520px) and (orientation: landscape) {
+  .ficha::before { inset: -110px -130px -60px -60px; background: radial-gradient(farthest-side at 38% 55%, #0a1412ed 45%, #0a1412a3 72%, #0a141200); }
 }
 @media (max-width: 599px) {
   .fin ul { display: grid; width: 100%; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; } .fin li { align-content: start; font-size: clamp(17px, 5vw, 28px); overflow-wrap: anywhere; } .fin .meda { width: min(100%, 72px); } .fin .acertijo { font-size: 21px; }
@@ -333,6 +345,7 @@ h1, h2, p { margin: 0; }
   .portada { gap: 7px; padding-bottom: 12px; } .portada h1 { font-size: 54px; }
   .ficha { inset: auto auto 8px 0; width: min(430px, 56vw); padding: 0 16px; gap: 5px; }
   .ficha h2 { font-size: 32px; } .txt { font-size: 17px; min-height: 0; }
+  .como { position: absolute; left: 100%; top: auto; bottom: 8px; translate: none; width: calc(100vw - min(430px, 56vw) - 14px); max-height: calc(100vh - 78px); } .como ~ .dirige { display: none; }
   .brasa { min-height: 46px; font-size: 19px; }
   .candado { inset: 6px 0 0; gap: 2px; } .candado::before { inset: -6px 0 0; } .candado .dice { justify-self: stretch; padding: 0 262px 0 58px; } .candado .txt { font-size: 18px; min-height: 0; }
   .mando { gap: 8px; } .teclas { grid-template-columns: repeat(8, auto); gap: 8px; } .m-huellas .teclas { grid-template-columns: repeat(4, auto); }

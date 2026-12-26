@@ -8,10 +8,8 @@ const PIEZAS = (() => {
   const LETRA = {
     C: ['M88 40 L62 10 H36 L10 40 V140 L36 170 H62 L88 140', 98],
     O: ['M36 10 H64 L90 40 V140 L64 170 H36 L10 140 V40 Z', 100],
-    I: ['M30 10 V170 M12 10 H48 M12 170 H48', 60],
     N: ['M12 170 V10 L88 170 V10', 100],
     A: ['M8 170 L50 10 L92 170 M24 112 H76', 100],
-    S: ['M88 36 L64 10 H34 L10 36 V62 L34 88 H64 L88 114 V144 L64 170 H34 L10 144', 98],
     E: ['M86 10 H14 V170 H86 M14 88 H70', 96],
     M: ['M10 170 V10 L55 92 L100 10 V170', 110],
     L: ['M14 10 V170 H86', 96],
@@ -20,18 +18,20 @@ const PIEZAS = (() => {
     R: ['M14 170 V10 H64 L88 34 V72 L64 96 H14 M58 96 L90 170', 98],
     H: ['M12 10 V170 M88 10 V170 M12 90 H88', 100]
   };
-  const letra = l => svg(LETRA[l][1] + 20, 200, t(LETRA[l][0], 10, 10), 15);
   const rotulo = s => {
     let x = 14, d = '';
     for (const l of s) { d += t(LETRA[l][0], x, 14); x += LETRA[l][1] + 26; }
     return svg(x - 12, 208, d, 17);
   };
-  const palabra = (reves = true) => {
-    let x = 20, d = '';
-    for (const l of 'COCINA') { d += t(LETRA[l][0], x, 20); x += LETRA[l][1] + 24; }
-    const w = x - 4;
-    return svg(w, 220, reves ? `<g transform="translate(${w} 0) scale(-1 1)">${d}</g>` : d);
+
+  // Runas: letras que son iguales por arriba que por abajo. En el papel va solo la mitad, cortada por el borde, y la otra la pone el espejo.
+  const RUNA = {
+    D: 'M14 -76 V76 H40 L88 0 L40 -76 Z', O: 'M50 -78 L92 0 L50 78 L8 0 Z', C: 'M88 -72 H54 L12 0 L54 72 H88', E: 'M84 -74 H16 V74 H84 M16 0 H64',
+    B: 'M14 -76 V76 H44 L76 40 L48 0 L76 -40 L44 -76 Z M14 0 H48', H: 'M14 -76 V76 M86 -76 V76 M14 0 H86', K: 'M16 -76 V76 M84 -76 L16 0 L84 76', X: 'M12 -76 L88 76 M88 -76 L12 76'
   };
+  const talla = (y, alto, l, dentro = '') => `<svg viewBox="-10 ${y} 120 ${alto}" fill="none" stroke="currentColor" stroke-width="12" stroke-miterlimit="8" aria-hidden="true">${dentro}<path d="${RUNA[l]}"/></svg>`;
+  const runa = l => talla(-90, 180, l);
+  const media = (l, papel = false) => talla(0, 169, l, papel ? '<rect x="-9" y="1" width="118" height="167" stroke-width="1.6"/>' : '');      // un cuarto de folio
 
   // El número 4 7 2 9, repartido entre dos hojas
   const MITAD = {
@@ -76,5 +76,5 @@ const PIEZAS = (() => {
 
   // Lo que pone de verdad cada tarjeta y lo que enseña el agua
   const BESTIAS = [['cuervo', 'arriba', 'arriba'], ['lobo', 'derecha', 'izquierda'], ['serpiente', 'izquierda', 'derecha'], ['caballo', 'abajo', 'abajo']];
-  return { letra, rotulo, palabra, mitad, HUELLA, flecha, telescopio, ESTRELLAS, sello, BESTIAS };
+  return { rotulo, runa, media, mitad, HUELLA, flecha, telescopio, ESTRELLAS, sello, BESTIAS };
 })();

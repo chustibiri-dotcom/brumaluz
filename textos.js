@@ -22,37 +22,39 @@ const SUB = {
   ],
   t1: [
     [0, "Primera cerradura."],
-    [1.45, "Yo tenía un pergamino con la clave, pero la Bruma lo rompió en cuatro trozos."],
-    [6.85, "Están en esta misma habitación."],
-    [9.1, "Buscad uno cada uno, y quien encuentre el suyo, que ayude a los demás."],
-    [14.14, "Cuando lo juntéis, veréis una palabra rarísima."],
-    [18.4, "No está en otro idioma."],
-    [20.29, "Está escrita para alguien que vive al otro lado del cristal, y que siempre os imita."]
+    [1.42, "La clave son cuatro runas, cuatro letras mágicas."],
+    [5.74, "Pero la Bruma se ha comido la mitad de cada una."],
+    [9.01, "Están en esta misma habitación."],
+    [11.32, "Buscad una cada uno, y quien encuentre la suya, que ayude a los demás."],
+    [16.51, "¿Y las mitades que faltan?"],
+    [18.52, "Las guarda alguien que vive al otro lado del cristal, y que siempre os imita."]
   ],
   t1h1: [
-    [0, "Los trozos están cerca."],
-    [1.84, "Mirad debajo, detrás y dentro de las cosas."],
-    [5.68, "Luego juntadlos en el suelo, como un puzle."]
+    [0, "Son cuatro papeles, y están cerca."],
+    [2.95, "Mirad debajo, detrás y dentro de las cosas."],
+    [6.55, "Y no intentéis encajarlos: ninguno es la mitad de otro."]
   ],
   t1h2: [
-    [0, "¿Quién levanta la mano cuando vosotros levantáis la mano?"],
-    [3.44, "Vive en el espejo."],
-    [5.0, "Id a verlo, y que cada uno sujete su trozo."]
+    [0, "¿Quién levanta la mano cuando vosotros la levantáis?"],
+    [3.28, "Vive en el espejo."],
+    [5.02, "Poned el papel tumbado, como una bandeja."],
+    [8.08, "Que la runa toque el cristal."],
+    [10.39, "Y mirad desde arriba."]
   ],
   t1h3: [
-    [0, "En el espejo se lee el nombre de una habitación de vuestra casa."],
-    [4.04, "La que mejor huele a la hora de comer."]
+    [0, "Juntad las cuatro contra el espejo, y cambiadlas de sitio hasta que formen una palabra."],
+    [5.59, "Es un número: el que va después del once."]
   ],
   t1ok: [
-    [0, "¡Abierta!"],
-    [0.31, "Y esa es la primera ley de los faroleros: la luz rebota."],
-    [5.42, "Ya tenéis un trozo de la palabra."],
-    [7.39, "Ahora, a la cocina, y que os acompañe una persona mayor."],
-    [11.06, "Os espera la maestra Azafrán..."],
-    [13.16, "que no tiene mucha paciencia."]
+    [0, "¡Doce! La hora a la que se apagó la Llama."],
+    [2.83, "Y esta es la primera ley de los faroleros: la luz rebota."],
+    [7.57, "Ya tenéis un trozo de la palabra."],
+    [9.61, "Ahora, a la cocina, y que os acompañe una persona mayor."],
+    [13.12, "Os espera la maestra Azafrán..."],
+    [15.28, "que no tiene mucha paciencia."]
   ],
   t1x: [
-    [0, "¡Casi, casi! Así se ve en el papel. ¿Y en el espejo?"]
+    [0, "¡Casi, casi! Las runas son esas, pero no en ese orden."]
   ],
   t2: [
     [0, "Cuatro aprendices, y ninguno se ha lavado las manos."],
@@ -267,7 +269,7 @@ const SUB = {
     [18, "Cuarta bestia"]
   ]
 };
-const DUR = {"acierto": 3.03, "aun": 7.37, "bestias": 24.03, "cerrojo": 4.05, "chispa": 2.04, "dones": 22.67, "f0": 10.87, "f0h": 3.71, "f1": 17.21, "final": 54.73, "golpe": 0.73, "intro1": 19.54, "intro2": 32.21, "musica": 80.04, "no1": 2.14, "no2": 3.13, "no3": 3.37, "no4": 3.76, "no5": 3.66, "no6": 4.28, "rumor": 3.03, "s1": 0.89, "s2": 2.59, "s3": 2.85, "t1": 26.1, "t1h1": 8.75, "t1h2": 8.54, "t1h3": 6.45, "t1ok": 15.18, "t1x": 4.44, "t2": 35.24, "t2h1": 7.13, "t2h2": 9.59, "t2h3": 6.82, "t2ok": 17.35, "t2x": 3.4, "t3a": 10.32, "t3b": 9.72, "t3c": 18.73, "t3h1": 8.93, "t3h2": 9.33, "t3h3": 9.98, "t3h4": 3.89, "t3ok": 10.79, "t3x": 4.23, "t4": 16.48, "t4h1": 3.71, "t4h2": 6.14, "t4h3": 3.66, "t4ok": 10.84, "t5": 17.53, "t5h1": 6.64, "t5h2": 7.18, "t5h3": 5.43, "t5ok": 11.08, "t5x": 6.61, "toque": 0.13};
+const DUR = {"acierto": 3.03, "aun": 7.37, "bestias": 24.03, "cerrojo": 4.05, "chispa": 2.04, "dones": 22.67, "f0": 10.87, "f0h": 3.71, "f1": 17.21, "final": 54.73, "golpe": 0.73, "intro1": 19.54, "intro2": 32.21, "musica": 80.04, "no1": 2.14, "no2": 3.13, "no3": 3.37, "no4": 3.76, "no5": 3.66, "no6": 4.28, "rumor": 3.03, "s1": 0.89, "s2": 2.59, "s3": 2.85, "t1": 23.82, "t1h1": 10.79, "t1h2": 12.07, "t1h3": 8.44, "t1ok": 17.32, "t1x": 4.55, "t2": 35.24, "t2h1": 7.13, "t2h2": 9.59, "t2h3": 6.82, "t2ok": 17.35, "t2x": 3.4, "t3a": 10.32, "t3b": 9.72, "t3c": 18.73, "t3h1": 8.93, "t3h2": 9.33, "t3h3": 9.98, "t3h4": 3.89, "t3ok": 10.79, "t3x": 4.23, "t4": 16.48, "t4h1": 3.71, "t4h2": 6.14, "t4h3": 3.66, "t4ok": 10.84, "t5": 17.53, "t5h1": 6.64, "t5h2": 7.18, "t5h3": 5.43, "t5ok": 11.08, "t5x": 6.61, "toque": 0.13};
 // La boca de los retratos, quince veces por segundo: 0 cerrada, 1 entreabierta, 2 e, 3 i, 4 a, 5 o, 6 u.
 const BOCA = {
   aun: "043332133344200000014433143214114061533233222133311611000000002211433000051144123345310033315133233516611200000",
@@ -284,12 +286,12 @@ const BOCA = {
   s1: "2451144420000",
   s2: "233411045114663330444000055144022333000",
   s3: "6114400233000001233353141061144411511220000",
-  t1: "13021432141661120000000033512334611214003155514114402200000025144116045110000051110164115115335633000000003341222334003304431433351100000006331411011511444661110000031122116112233363356000022336122153120043300000000441111511516112333000000211233311104400114114411333300440000000015233142115113333500420000000332333113100114411311120000241101115111521113334441100000312333200001253330331142000",
-  t1h1: "113315335323211332111100000000031411204115555012211144330001122111151143315334333000000062155161114115332213362116000500560633312000",
-  t1h2: "13222111141100015141111500555533241143331100460000000000312222230021150000000034401115600000032200144466115336112223361153356000",
-  t1h3: "2222332221153322222211150122261440343333111633144443340000000000412021555162224444454121502211000",
-  t1ok: "400321104440000033233423331413002244231253144512153300000114416633112200514400000000341123361115351140444012000000455140004445333311000331534150411614213351443351000000633330214404333143411111200000001215321100066404333333342000",
-  t1x: "0444333301443333000000023333322222140221100000000332222330211500000",
+  t1: "1302243214161110000000001114023351101661115161143330000006411151211433041311433000000000025411100333221503151003004112144446611400000000002311122334003330443143335110000000063341001141044446611600000033321162222433633420000024336124533200433000000000031430341233121411211000000000043164111413211203004115111151451211333141110000000312233320000223330331140000",
+  t1h1: "335110144111522222333000032314133211140000000003141120441155500220111433003312151211433353343300000003115311211233321411441153330000033116611533340314112551116000",
+  t1h2: "1321114114400411516115053351153341241124333300000000003322112233021155000000005122214022116004455000005005144112211420000000214116614000551121133334411100000003331411123314133002000",
+  t1h3: "1611411433164115511122230221550000031400341143233333335331412151000061404444114000000023366600150000000222041330623125133322000",
+  t1ok: "11553322200000114551444123240115433000200000033233422331213002112332153141522163300000011416633001122005144000000000331222336115335214014114000000045514000441533311200033253450011610213514033510000000333302144002331443311114100000001211613222006604433233342000",
+  t1x: "14433331024433333300000433161335122333433000025551155222332551111000",
   t2ok: "00044333442000000611404123022210022116000031415333143333121032220000000000003326611412330000000014113104403422055550061156440341522060420000000553402314444555565615105600000031112214221423560000000002302410000000024233353152335500000002115605520516204413342000",
   t2x: "223320555551111100000003322165522304443331411116000",
   t3a: "31143323334321411600000000000641116000000033412663326600600043312115433211411500021521141162334000000063341133164116233330000055441133342003114214333330000",
@@ -344,12 +346,12 @@ const PESO = {
   "a/s1.mp3": 7358,
   "a/s2.mp3": 20941,
   "a/s3.mp3": 23031,
-  "a/t1.mp3": 209023,
-  "a/t1h1.mp3": 70261,
-  "a/t1h2.mp3": 68589,
-  "a/t1h3.mp3": 51870,
-  "a/t1ok.mp3": 121670,
-  "a/t1x.mp3": 35779,
+  "a/t1.mp3": 190842,
+  "a/t1h1.mp3": 86561,
+  "a/t1h2.mp3": 96801,
+  "a/t1h3.mp3": 67753,
+  "a/t1ok.mp3": 138806,
+  "a/t1x.mp3": 36615,
   "a/t2.mp3": 282166,
   "a/t2h1.mp3": 57304,
   "a/t2h2.mp3": 76948,
@@ -379,6 +381,7 @@ const PESO = {
   "a/toque.mp3": 1297,
   "i/alquimista.webp": 128728,
   "i/archivo.webp": 221502,
+  "i/bandeja.webp": 54844,
   "i/boca_alquimista.webp": 125554,
   "i/boca_tiberio.webp": 127212,
   "i/cerradura.webp": 321138,

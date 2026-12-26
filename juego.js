@@ -20,9 +20,9 @@
     { id: 'zorro', art: 'el', n: 'Zorro', que: 'Descifra palabras y números', x: 69.6, y: 69, tecla: 'L' }
   ];
   const PRUEBAS = {
-    t1: { titulo: 'El pergamino roto', lider: 0, foto: 'salon', video: 'salon', amb: 'viento', cara: 'tiberio', ok: 't1ok', ley: 'La luz rebota.', fases: [
-      { voz: 't1', pistas: ['t1h1', 't1h2', 't1h3'], candado: 'letras', boton: 'Ya sabemos la palabra', pide: 'Tocad las letras de la palabra.',
-        texto: 'Encontrad los cuatro trozos, juntadlos y enseñádselos a quien siempre os imita.' }] },
+    t1: { titulo: 'Las runas partidas', lider: 0, foto: 'salon', video: 'salon', amb: 'viento', cara: 'tiberio', ok: 't1ok', ley: 'La luz rebota.', fases: [
+      { voz: 't1', pistas: ['t1h1', 't1h2', 't1h3'], candado: 'runas', boton: 'Ya sabemos la palabra', pide: 'Tocad las runas enteras, en orden.',
+        texto: 'Encontrad las cuatro runas. A todas les falta la mitad, y la guarda quien siempre os imita.' }] },
     t2: { titulo: 'Un amanecer en un vaso', lider: 2, foto: 'alquimista', video: 'alquimista', peli: true, amb: 'caldera', cara: 'alquimista', ok: 't2ok', ley: 'La luz cambia de color cuando cambia lo que toca.', fases: [
       { voz: 't2', pistas: ['t2h1', 't2h2', 't2h3'], candado: 'frascos', boton: 'Ya hemos visto los colores', pide: '¿De qué color se puso el vaso cada vez? Tocad los frascos.',
         texto: 'Agua, polvo de sol, polvo de luna y lágrimas ácidas. Fijaos en el color después de cada paso.' }] },
@@ -87,7 +87,7 @@
   const HACE_FALTA = {
     intro: ['i/torre_muerta.webp', 'i/torre.webp', 'a/intro1.mp3', 'v/apagon.mp4', 'i/tiberio.webp', 'a/intro2.mp3', 'v/intro2.mp4', 'a/amb_viento.mp3', 'a/dones.mp3'],
     dones: ['i/tiberio.webp', 'a/dones.mp3', 'v/tiberio.mp4', 'a/amb_viento.mp3'],
-    t1: ['i/salon.webp', 'v/salon.mp4', ...voces('t1'), 'a/amb_viento.mp3', ...PORTAL],
+    t1: ['i/salon.webp', 'v/salon.mp4', 'i/bandeja.webp', ...voces('t1'), 'a/amb_viento.mp3', ...PORTAL],
     t2: ['i/alquimista.webp', 'v/t2.mp4', 'v/alquimista.mp4', 'i/pasos.webp', 'i/boca_alquimista.webp', ...voces('t2'), 'v/t2h1.mp4', 'v/t2h2.mp4', 'v/t2h3.mp4', 'a/amb_caldera.mp3', ...PORTAL],
     t3: ['i/patio.webp', 'v/bestias.mp4', ...voces('t3'), 'a/bestias.mp3', 'a/amb_nieve.mp3', ...PORTAL],
     t4: ['i/archivo.webp', 'v/archivo.mp4', ...voces('t4'), 'a/amb_reloj.mp3', ...PORTAL],
@@ -392,12 +392,13 @@
 
   // La ficha se queda en pantalla mientras juegan con las cosas de verdad.
   const CARGA = 50000;
+  const COMO = '<img class="como" src="i/bandeja.webp" alt="Dos manos sujetan un papel tumbado, con el borde pegado a un espejo. El papel tiene medio sol dibujado, y el reflejo lo completa.">';
   let P = { id: '' };
   function ficha(k) {
     const p = PRUEBAS[k], f = p.fases[E.fase], id = k + E.fase;
     if (P.id !== id) P = { id, usadas: 0, desde: Date.now(), hechos: [] };
     if (p.peli) fondo(p.foto, p.video);
-    ui(`<section class="ficha"><h2>${p.titulo}</h2>${mensaje(f.texto)}
+    ui(`<section class="ficha">${k === 't1' && P.usadas > 1 ? COMO : ''}<h2>${p.titulo}</h2>${mensaje(f.texto)}
       ${k === 't2' ? `<ol class="pocima">${POCIMA.map((n, i) => `<li><button data-a="paso" data-i="${i}" aria-pressed="${!!P.hechos[i]}"><i style="background-position:${i / .03}% 0"></i><b>${i + 1}. ${n}</b><small>${esc(E.nombres[i] || DON[i].n)}</small></button></li>`).join('')}</ol>` : ''}
       <p class="dirige">${p.lider < 0 ? DON.map(d => `<i class="meda ${d.id}"></i>`).join('') + '<span>Esta la dirigís los cuatro</span>' : `<i class="meda ${DON[p.lider].id}"></i><span>Dirige ${quien(p.lider)}</span>`}</p>
       <div class="fila"><button class="fina" data-a="otra">Escuchar otra vez</button><button class="fina pista" data-a="pista"><i></i><span>Pedir ayuda</span></button></div>
@@ -424,6 +425,7 @@
   async function ayuda(pistas, p, sala) {                     // «sala»: si quien ayuda está ahí delante, contesta en vídeo (en un móvil de pie la taparía el texto)
     if (P.usadas < pistas.length && Date.now() - P.desde >= CARGA) { P.usadas++; P.desde = Date.now(); }
     const c = P.usadas ? pistas[P.usadas - 1] : 'aun'; calla();
+    if (c === 't1h2' && !$('.como', UI)) $('.ficha', UI).insertAdjacentHTML('afterbegin', COMO);
     const peli = sala && c !== 'aun' && innerWidth > 599 ? await pelicula(sala.foto, c, true) : 0;
     if (p.isConnected && await dice(p, c, { peli }) && peli === nFondo && p.isConnected) fondo(sala.foto, sala.video);
   }
@@ -466,11 +468,11 @@
   const COLOR = [['agua clara', '#a4c2bd'], ['dorado', '#f2ae1c'], ['rojo fuego', '#cc3a1c'], ['verde bosque', '#3f9150'], ['azul noche', '#2f63ad'], ['violeta', '#7f48aa']];
   const frasco = c => `<svg viewBox="0 0 100 130" aria-hidden="true"><path class="liq" fill="${c}" d="M15 80 C30 73 40 86 53 79 C65 73 75 84 85 79 C89 104 72 121 50 121 C28 121 11 104 15 80 Z"/><path fill="none" stroke="#dfe9e2" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" d="M38 8 H62 M43 9 V45 C22 53 11 69 11 87 C11 110 28 125 50 125 C72 125 89 110 89 87 C89 69 78 53 57 45 V9"/><path fill="none" stroke="#ffffff88" stroke-width="4" stroke-linecap="round" d="M23 78 C25 69 31 62 38 58"/></svg>`;
   const CANDADO = {
-    letras(z, c) {
-      z.innerHTML = huecos(6) + `<div class="teclas">${[...'AOINSCEM'].map(l => `<button class="tecla" data-k="${l}" data-t="${l}" aria-label="${l}">${PIEZAS.letra(l)}</button>`).join('')}</div>` + BORRA;
-      secuencia(z, 6, PIEZAS.letra, v => {
-        if (v.join('') === 'COCINA') { c.bien(); return true; }
-        c.mal(v.join('') === 'ANICOC' ? 't1x' : '');
+    runas(z, c) {
+      z.innerHTML = huecos(4) + `<div class="teclas">${[...'KEHOCXDB'].map(l => `<button class="tecla" data-k="${l}" data-t="${l}" aria-label="${l}">${PIEZAS.runa(l)}</button>`).join('')}</div>` + BORRA;
+      secuencia(z, 4, PIEZAS.runa, v => {
+        if (v.join('') === 'DOCE') { c.bien(); return true; }
+        c.mal([...v].sort().join('') === 'CDEO' ? 't1x' : '');       // las que son, pero desordenadas
       });
     },
     huellas(z, c) {
@@ -678,7 +680,7 @@
   }
   // Para después de merendar: qué había de verdad detrás de cada ley.
   function secretos() {
-    const L = [['El espejo', 'devuelve la luz sin desordenarla. Por eso lo veis todo igual, pero del revés.'],
+    const L = [['El espejo', 'devuelve cada rayo de luz con la misma inclinación con la que le llega. Por eso, al apoyar media runa, detrás del cristal aparece su gemela, y entre las dos hacen una entera.'],
       ['El polvo de sol', 'es cúrcuma. Con el bicarbonato, que es lo contrario de un ácido, se pone roja. Con el limón, que es ácido, vuelve a ser amarilla. Y la espuma era gas, el mismo de los refrescos.'],
       ['Un vaso redondo con agua', 'es una lupa. Si alejáis el dibujo, los rayos de luz se cruzan por el camino, y la izquierda pasa a la derecha.'],
       ['El papel', 'deja pasar un poco de luz. Con la linterna detrás, las dos hojas se ven a la vez.'],
@@ -692,7 +694,21 @@
     $('.cierra', c).onclick = () => { fx('toque'); c.remove(); }; return c;
   }
   function pieza(k) {
-    if (k === 't1') capa(`<div class="hoja" style="width:min(680px,100%)">${PIEZAS.palabra()}</div><p>Llevad la pantalla delante de un espejo.</p>`);
+    if (k === 't1') {                                         // un espejo de mentira: la mitad de arriba repite, del revés, lo que se mueve en la de abajo
+      const c = capa(`<div class="espejo">${`<div>${[...'COED'].map((l, i) => `<div class="hoja" style="left:${2 + i * 24.7}%;top:${[25, 32, 22, 30][i]}%">${PIEZAS.media(l)}</div>`).join('')}</div>`.repeat(2)}</div><p>Acercad las runas al espejo hasta que lo toquen, y luego ponedlas en orden.</p>`);
+      const [luna, mesa] = $('.espejo', c).children; let z = 1;
+      [...mesa.children].forEach((h, i) => {
+        let a = null;
+        h.onpointerdown = e => { a = [e.clientX - h.offsetLeft, e.clientY - h.offsetTop]; h.style.zIndex = luna.children[i].style.zIndex = ++z; try { h.setPointerCapture(e.pointerId); } catch {} };
+        h.onpointermove = e => {
+          if (!a) return;
+          const W = mesa.clientWidth, H = mesa.clientHeight, x = Math.max(0, Math.min(W - h.offsetWidth, e.clientX - a[0])); let y = Math.max(0, Math.min(H * .6, e.clientY - a[1])); if (y < 12) y = 0;
+          if (!y && h.offsetTop > 1) fx('toque');
+          for (const q of [h, luna.children[i]]) { q.style.left = x / W * 100 + '%'; q.style.top = y / H * 100 + '%'; }
+        };
+        h.onpointerup = h.onpointercancel = () => { a = null; };
+      });
+    }
     if (k === 't2') {
       const pasos = [['El agua', '#a4c2bd'], ['El polvo de sol', '#f2ae1c'], ['El polvo de luna', '#cc3a1c'], ['Las lágrimas ácidas', '#f2ae1c']]; let i = 0;
       const c = capa(`<div class="vaso"><svg viewBox="0 0 100 120" aria-hidden="true"><path class="liq" fill="#0000" d="M19 46 H81 L75 110 H25 Z"/><path fill="none" stroke="#dfe9e2" stroke-width="3.4" stroke-linejoin="round" d="M14 8 L24 113 H76 L86 8"/></svg></div><button class="brasa echa">Echar: ${pasos[0][0].toLowerCase()}</button>`);
@@ -727,7 +743,7 @@
   function panel() {
     if ($('#panel')) return;
     enPanel = true; const hablaba = voces_ && !voz.paused, antes = E.sin; voz.pause();
-    const NOMBRE = { intro: 'Introducción', dones: 'Los dones', t1: '1. Espejo', t2: '2. Poción', t3: '3. Bestias', t4: '4. Número', t5: '5. Estrellas', orden: 'La palabra', sellos: 'Los sellos', fin: 'Final' };
+    const NOMBRE = { intro: 'Introducción', dones: 'Los dones', t1: '1. Runas', t2: '2. Poción', t3: '3. Bestias', t4: '4. Número', t5: '5. Estrellas', orden: 'La palabra', sellos: 'Los sellos', fin: 'Final' };
     const c = document.createElement('div'); c.className = 'capa'; c.id = 'panel';
     c.innerHTML = `<div class="hoja"><h2>Panel del adulto</h2><p>Se abre dejando pulsado el farol tres segundos.</p>
       <label><input type="checkbox" id="sin" ${E.sin ? 'checked' : ''}><span>Jugar sin materiales: las piezas se ven en la pantalla</span></label>
