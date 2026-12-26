@@ -2,11 +2,11 @@
 // La lista de archivos con su huella la escribe herramientas/prepara.py. No la cambies a mano.
 const FICHEROS = {
   "index.html": "a8da9ad3fd",
-  "estilo.css": "a3464ce336",
+  "estilo.css": "034bdc0ea7",
   "piezas.js": "9bc5ed88bb",
-  "textos.js": "1f3a1e8c5c",
+  "textos.js": "2b8da71a63",
   "ambiente.js": "ea8f13af0a",
-  "juego.js": "3e7243ef32",
+  "juego.js": "8ada1ba8b4",
   "letras/alegreya-sans-500.woff2": "dedb7e4dce",
   "letras/alegreya-sans-700.woff2": "1a2f3006ec",
   "letras/grenze-gotisch-600.woff2": "793e2eb0db",

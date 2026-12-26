@@ -164,16 +164,16 @@
   document.addEventListener('pointerdown', () => { if (ctx && ctx.state !== 'running') ctx.resume().catch(() => {}); if (suena && mus.paused) musica(true); }, true);
 
   // Dice un audio y va pintando sus subtítulos. Devuelve true si llega al final o se salta, y false si lo corta otra cosa.
-  // «cara» es un retrato que mueve los labios, y «peli», el número de escena de un plano hablado: los dos van detrás de la voz.
+  // «peli» es el número de escena de un plano hablado, que va detrás de la voz.
   // Si el navegador no deja sonar, todo sigue su curso con un reloj propio y la partida no se para.
-  function habla(clip, pinta, avisos = [], { cara = null, peli = 0, desde = 0 } = {}) {
+  function habla(clip, pinta, avisos = [], { peli = 0, desde = 0 } = {}) {
     calla();
     return new Promise(fin => {
       const lineas = SUB[clip] || [], dur = DUR[clip] || 4, cola = [...avisos];
       let mudo = false, t0 = 0, antes = -1, i = -1, quieto = 0;
       const h = voces_ = { fin: ok => {
         if (voces_ !== h) return; voces_ = null; asienta(.8); clearInterval(h.r); cancelAnimationFrame(h.c); voz.onended = voz.onerror = null; voz.pause();
-        if (cara) gesto(cara, clip, -1); if (peli && peli === nFondo) { vid.pause(); vid.playbackRate = 1; }
+        if (peli && peli === nFondo) { vid.pause(); vid.playbackRate = 1; }
         fin(ok);
       } };
       asienta(.25);
@@ -195,10 +195,9 @@
       const cuadro = () => {
         if (voces_ !== h) return; h.c = requestAnimationFrame(cuadro);
         const t = hora(), anda = !enPanel && t > 0 && (mudo || !voz.paused), ya = t - E.labios / 1000;
-        if (cara) gesto(cara, clip, anda ? ya : -1);
         if (peli && peli === nFondo) ata(anda, ya);
       };
-      if (cara || peli) h.c = requestAnimationFrame(cuadro);
+      if (peli) h.c = requestAnimationFrame(cuadro);
     });
   }
   // El vídeo persigue al audio, y nunca al revés: un desfase pequeño se corrige yendo un pelo más deprisa o más despacio; uno grande, de un salto.
@@ -212,7 +211,8 @@
     if (Math.abs(d) > .3) { if (ya - saltado > 900) { saltado = ya; vid.currentTime = t + .12; } }
     else vid.playbackRate = Math.abs(d) < .03 ? 1 : Math.max(.8, Math.min(1.2, 1 - d * 1.6));
   }
-  // Un retrato son siete bocas en fila (cuál toca lo dice BOCA, en textos.js) y, debajo, las mismas con los ojos cerrados.
+  // Los retratos redondos están quietos. Solo se mueve el del panel del adulto, que sirve para ajustar los labios:
+  // son siete bocas en fila (cuál toca lo dice BOCA, en textos.js) y, debajo, las mismas con los ojos cerrados.
   const retrato = q => { const c = document.createElement('i'); c.className = 'cara ' + q; return c; };
   function gesto(c, clip, t) {
     const ms = performance.now(); if (!(ms < c._ojo + 130)) c._ojo = ms + 1500 + Math.random() * 3200;
@@ -310,17 +310,17 @@
     const yo = turno; let ya = false; ui(antes + SALTAR, { salta: () => { ya = true; salta(); } });      // también si saltan mientras se prepara el vídeo
     const peli = escena ? await pelicula(escena, clip) : 0; if (yo !== turno) return false;
     const c = cara && (!peli || junto) ? retrato(cara) : null;
-    if (!ya) await habla(clip, subt(c), typeof avisos === 'function' ? avisos(peli) : avisos, { cara: c, peli });
+    if (!ya) await habla(clip, subt(c), typeof avisos === 'function' ? avisos(peli) : avisos, { peli });
     if (yo !== turno) return false;
     SUBT.hidden = true; return true;
   }
-  // Un mensaje dentro de una pantalla: al lado del texto asoma quien lo dice, moviendo los labios.
+  // Un mensaje dentro de una pantalla: al lado del texto asoma quien lo dice.
   const mensaje = t => `<div class="dice"><p class="txt" aria-live="polite">${t}</p></div>`;
   const quita = (p, t) => { p.textContent = t; $('.cara', p.parentNode)?.remove(); };
   function dice(p, clip, { peli = 0, aLineas = false } = {}) {
     quita(p, aLineas ? '' : frase(clip));
     const cara = peli ? null : retrato(QUIEN(clip)); if (cara) p.before(cara);
-    return habla(clip, aLineas ? t => { p.textContent = t; } : null, [], { cara, peli });
+    return habla(clip, aLineas ? t => { p.textContent = t; } : null, [], { peli });
   }
   const quien = i => E.nombres[i] ? `<b>${esc(E.nombres[i])}</b>, ${DON[i].art} ${DON[i].n}` : `<b>${DON[i].art} ${DON[i].n}</b>`;
 
@@ -588,7 +588,7 @@
       barra(true);
       ui(`<section class="ley"><b class="silaba" role="img" aria-label="${TROZO[n]}">${PIEZAS.rotulo(TROZO[n])}</b><p>${p.ley}</p></section>${SALTAR}`, { salta });
       await espera(500); if (yo !== turno) return;
-      await habla(p.ok, subt(cara), [], { cara });
+      await habla(p.ok, subt(cara));
     }
     if (yo !== turno) return;
     $('.narra', UI)?.remove(); SUBT.hidden = true;
@@ -616,7 +616,7 @@
         { duration: 700, easing: 'cubic-bezier(.6, 0, .25, 1)', fill: 'forwards' }).onfinish = () => { if (!puesto && yo === turno) estalla(x, y, 26); posa(); };
     };
     const sigue = () => { fondo(foto, video); bruma(PRUEBAS[E.paso] ? niebla() : .9, 2.5); };
-    await habla(p.ok, subt(cara), [[c.entra, cruza], [c.ley, () => ley('arriba')], [c.trozo, trozo], [c.trozo + 1.6, vuela], [t, sigue]], { cara, peli });
+    await habla(p.ok, subt(cara), [[c.entra, cruza], [c.ley, () => ley('arriba')], [c.trozo, trozo], [c.trozo + 1.6, vuela], [t, sigue]], { peli });
     if (yo !== turno) return;
     if (PUERTA.classList.contains('ve')) { vid.classList.remove('ve'); void vid.offsetWidth; cruza(); }      // han saltado antes de entrar: la escena ya no se ve
     ley('abajo'); posa(); if (peli === nFondo) sigue();
@@ -659,7 +659,7 @@
     fondo('torre_muerta');
     ui(`<section class="ritual"><div id="disco">${DON.map((d, i) => `<button data-i="${i}" style="left:${d.x}%;top:${d.y}%" aria-label="Sello: ${d.n}"><kbd hidden>${d.tecla}</kbd></button>`).join('')}<i id="fuego"></i></div>
       <button class="fina aparte" data-a="salta">Saltar</button><div class="dice"><i class="cara tiberio"></i><p class="txt" aria-live="polite"></p></div></section>`, { salta });
-    const R = $('.ritual'), D = $('#disco'), p = $('.ritual .txt'), cara = $('.ritual .cara'), aparte = $('.aparte'), bs = $$('#disco button');
+    const R = $('.ritual'), D = $('#disco'), p = $('.ritual .txt'), aparte = $('.aparte'), bs = $$('#disco button');
     const dedos = new Map(), teclas = new Set(), fijos = new Set(); let uno = false, abierto = false;
     const puestos = () => new Set([...dedos.values(), ...teclas, ...fijos]);
     const pinta = () => { const s = puestos(); bs.forEach((b, i) => { const si = s.has(i); if (si && !b.classList.contains('on')) { fx('toque'); try { navigator.vibrate?.(30); } catch {} } b.classList.toggle('on', si); }); };
@@ -676,7 +676,7 @@
     addEventListener('pointerup', suelta); addEventListener('pointercancel', suelta); addEventListener('keydown', baja); addEventListener('keyup', sube); addEventListener('blur', borra);
     const limpia = () => { removeEventListener('pointerup', suelta); removeEventListener('pointercancel', suelta); removeEventListener('keydown', baja); removeEventListener('keyup', sube); removeEventListener('blur', borra); };
 
-    if (!directo) { await habla('f1', t => { p.textContent = t; }, [], { cara }); if (!vivo()) return limpia(); }
+    if (!directo) { await habla('f1', t => { p.textContent = t; }); if (!vivo()) return limpia(); }
     abierto = true; aparte.hidden = true;
     const tactil = matchMedia('(any-pointer: coarse)').matches || navigator.maxTouchPoints > 0;
     if (matchMedia('(any-pointer: fine)').matches) $$('kbd', D).forEach(k => { k.hidden = false; });
@@ -700,7 +700,7 @@
       let ok = await juntos(gritos ? 700 : 2400);
       if (ok) {
         const c = `s${gritos + 1}`; p.textContent = SUB[c][0][1]; D.style.setProperty('--b', 1.05); estalla(innerWidth / 2, innerHeight / 2, 24);
-        habla(c, null, [], { cara }); ok = await juntos(DUR[c] * 1000 - 250);
+        habla(c, null); ok = await juntos(DUR[c] * 1000 - 250);
         if (ok) { grito(true); ok = await juntos(3400); grito(false); }
       }
       if (!vivo()) break;

@@ -62,9 +62,8 @@ h1, h2, p { margin: 0; }
 #sub p { font-size: clamp(22px, 2.7vmax, 32px); line-height: 1.28; max-width: 27em; text-wrap: balance; text-shadow: 0 2px 10px #000, 0 0 3px #000; }
 #sub p:only-child { text-align: center; }
 /* quien habla: siete bocas en fila y, debajo, las mismas con los ojos cerrados */
-.cara { flex: none; display: block; width: clamp(84px, 15vmin, 140px); aspect-ratio: 1; border-radius: 50%; background: 0 0/700% 200% no-repeat; box-shadow: 0 0 0 2px var(--cobre), 0 6px 24px #000c; animation: asoma-cara .3s both; }
+.cara { flex: none; display: block; width: clamp(84px, 15vmin, 140px); aspect-ratio: 1; border-radius: 50%; background: 0 0/700% 200% no-repeat; box-shadow: 0 0 0 2px var(--cobre), 0 6px 24px #000c; }
 .cara.tiberio { background-image: url(i/boca_tiberio.webp); } .cara.alquimista { background-image: url(i/boca_alquimista.webp); }
-@keyframes asoma-cara { from { opacity: 0; scale: .7; } }
 .dice { display: flex; align-items: center; gap: 16px; }
 .dice .txt { flex: 1 1 auto; }
 .brasa, .metal, .fina { min-height: 48px; padding: 6px 20px; font-weight: 700; text-align: center; }
